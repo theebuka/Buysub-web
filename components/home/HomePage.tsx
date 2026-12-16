@@ -25,6 +25,7 @@ import { useSiteStatus } from '@/lib/siteStatus'
 import { ROUTES } from '@/lib/routes'
 import { BRANDS, type Brand } from './brands'
 import BrandGlyph from './BrandGlyph'
+import HeroGlass from './HeroGlass'
 import s from './home.module.css'
 
 // The phone in the hero: a 3D mockup of the shop (shots.so, upscaled 4x with
@@ -370,6 +371,7 @@ export default function HomePage() {
   return (
     <div className={s.home}>
       <section className={s.hero} aria-labelledby="home-title">
+        <HeroGlass />
         <div className={s.titleCell}>
           <span className={s.cross} aria-hidden="true" />
           <h1 id="home-title" className={s.title}>
