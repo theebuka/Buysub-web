@@ -46,7 +46,7 @@ const DEFAULT_NOTE =
 // saw. A receipt for an existing order uses that order's stored fx_rate.
 const CURRENCIES = Object.keys(FX)
 const PERIOD_NAMES = ['Monthly', 'Quarterly', 'Biannual', 'Annual']
-const PAYMENT_METHODS = ['Card (Paystack)', 'Bank Transfer', 'Cash', 'WhatsApp', 'Wallet', 'Other']
+const PAYMENT_METHODS = ['Card (Paystack)', 'Card (Bachs)', 'Bank Transfer', 'Cash', 'WhatsApp', 'Wallet', 'Other']
 
 // Map period names to DB column names
 const PERIOD_TO_COL: Record<string, string> = {
@@ -507,7 +507,7 @@ const CustomerCombobox = ({ onSelect, onOrderFound }: { onSelect: (c: Customer) 
 
 const DEFAULT_PAYMENT_INSTRUCTIONS =
   'Payment can be made via bank transfer to: Bank Name, Account Number, Account Name.\n' +
-  'Or via PayStack at buysub.ng. For cash payments, contact us on WhatsApp.'
+  'Or by card or transfer at buysub.ng. For cash payments, contact us on WhatsApp.'
 
 /* Fetch order by ref for auto-populate */
 const fetchOrderByRef = async (orderRef: string) => {

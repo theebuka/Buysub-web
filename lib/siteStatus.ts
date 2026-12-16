@@ -24,6 +24,8 @@ export type SiteStatus = {
     payouts: boolean
   }
   wallet_funding: { min_ngn: number; max_ngn: number }
+  /** Who takes card and bank payments (Settings → Card and bank payments). */
+  pay_provider: 'paystack' | 'bachs'
   /** False until /v2/status has answered. */
   loaded: boolean
 }
@@ -35,6 +37,7 @@ const DEFAULT: SiteStatus = {
     partner_applications: true, reviews: false, referrals: false, payouts: false,
   },
   wallet_funding: { min_ngn: 1000, max_ngn: 500000 },
+  pay_provider: 'paystack',
   loaded: false,
 }
 
@@ -55,6 +58,7 @@ function refresh(): void {
           maintenance: { ...DEFAULT.maintenance, ...d.maintenance },
           services: { ...DEFAULT.services, ...d.services },
           wallet_funding: { ...DEFAULT.wallet_funding, ...d.wallet_funding },
+          pay_provider: d.pay_provider === 'bachs' ? 'bachs' : 'paystack',
           loaded: true,
         }
       } else {

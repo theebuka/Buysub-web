@@ -10,7 +10,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { Button, IconButton, Input, Skeleton } from '@/components/ui'
 import { Panel, adminStyles as s } from '@/components/admin/AdminUI'
-import { AreaField, SwitchRow, TextField } from '@/components/admin/AdminForm'
+import { AreaField, SelectField, SwitchRow, TextField } from '@/components/admin/AdminForm'
 import { ConfirmDialog } from '@/components/admin/ConfirmDialog'
 import { TableState } from '@/components/admin/DataTable'
 import { authFetch } from '@/lib/apiAuth'
@@ -30,10 +30,10 @@ const CONFIRM: Record<string, { on?: string; off?: string }> = {
 
 const LABELS: Record<string, { label: string; hint: string }> = {
   maintenance_mode: { label: 'Maintenance mode', hint: 'Shows a maintenance page instead of the storefront. Staff and the admin console are unaffected.' },
-  paystack_checkout: { label: 'Card and bank payments', hint: 'Paystack at checkout.' },
+  paystack_checkout: { label: 'Card and bank payments', hint: 'Card and bank transfer at checkout and for wallet top-ups.' },
   whatsapp_checkout: { label: 'WhatsApp orders', hint: '“Order on WhatsApp” at checkout.' },
   wallet_enabled: { label: 'Pay from wallet', hint: 'Signed-in shoppers can put their wallet balance towards an order.' },
-  wallet_funding: { label: 'Wallet top-ups', hint: 'Customers can add money to their wallet with Paystack.' },
+  wallet_funding: { label: 'Wallet top-ups', hint: 'Customers can add money to their wallet by card or transfer.' },
   partner_applications: { label: 'Partner applications', hint: 'The application form at /partners.' },
   renewal_reminders: { label: 'Renewal reminders', hint: 'One email and notification per subscription before it ends. Sent daily at 9am.' },
   reviews: { label: 'Reviews and sold counts', hint: 'Ratings on product cards and reviews on product pages. Only buyers can review.' },
@@ -132,7 +132,14 @@ export function ServiceSettings() {
             <AreaField label="Message" rows={2} value={draft.maintenance_mode?.message} onChange={set('maintenance_mode', 'message')}
               placeholder="We’re upgrading checkout. Back by 2pm." />
           </Row>
-          <Row {...common('paystack_checkout')} />
+          <Row {...common('paystack_checkout')} dirty={dirty('paystack_checkout')} onSave={save('paystack_checkout', ['provider'], false)}>
+            <div className={s.cols2}>
+              <SelectField label="Payment provider" value={draft.paystack_checkout?.provider || 'paystack'}
+                onChange={set('paystack_checkout', 'provider')}
+                hint="New payments go here. Payments already started finish where they began."
+                options={[{ value: 'paystack', label: 'Paystack' }, { value: 'bachs', label: 'Bachs' }]} />
+            </div>
+          </Row>
           <Row {...common('whatsapp_checkout')} />
           <Row {...common('wallet_enabled')} />
           <Row {...common('wallet_funding')} dirty={dirty('wallet_funding')} onSave={save('wallet_funding', ['min_ngn', 'max_ngn'])}>

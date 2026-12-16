@@ -149,7 +149,7 @@ function OrderSummary({ summary }: { summary: Summary }) {
           {card > 0 && <div className={s.row}><span>Paid by card or bank</span><span>{fmtNGN(card)}</span></div>}
         </div>
       ) : (
-        <div className={s.paidWith}>Paid by card or bank via Paystack</div>
+        <div className={s.paidWith}>Paid by card or bank transfer</div>
       )}
     </aside>
   );
@@ -221,7 +221,8 @@ export function VerifyLoading() {
 export default function VerifyContent() {
   const searchParams = useSearchParams();
   const walletRef = searchParams.get('order');
-  const reference = walletRef || searchParams.get('reference') || searchParams.get('trxref');
+  // Paystack returns with ?reference= (and ?trxref=), Bachs with ?checkout_id=.
+  const reference = walletRef || searchParams.get('reference') || searchParams.get('trxref') || searchParams.get('checkout_id');
 
   const [state, setState] = useState<
     { kind: 'loading' } | { kind: 'success'; orderRef: string; summary: Summary | null } | { kind: 'failed'; message: string }
@@ -239,7 +240,7 @@ export default function VerifyContent() {
           clearCart();
           setState({ kind: 'success', orderRef: res.data.order_ref || '', summary: res.data.summary || null });
         } else {
-          setState({ kind: 'failed', message: res.error && res.error !== 'Payment not verified' ? res.error : 'Paystack hasn’t confirmed this payment.' });
+          setState({ kind: 'failed', message: res.error && res.error !== 'Payment not verified' ? res.error : 'We haven’t had confirmation of this payment yet.' });
         }
       })
       .catch(() => setState({ kind: 'failed', message: 'We couldn’t reach our server.' }));

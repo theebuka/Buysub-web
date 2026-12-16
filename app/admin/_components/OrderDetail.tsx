@@ -147,7 +147,7 @@ export function OrderDetail({ orderRef }: { orderRef: string }) {
               ['Currency', o.currency || 'NGN'],
               [nonNgn ? 'Shown to customer' : '', nonNgn && o.display_total ? `${o.currency} ${Number(o.display_total).toLocaleString()}` : ''],
               [nonNgn ? 'Rate' : '', nonNgn && o.fx_rate ? `₦1 = ${o.currency} ${o.fx_rate}` : ''],
-              ['Paystack ref', o.paystack_ref ? <span className={s.mono}>{o.paystack_ref}</span> : ''],
+              [o.payment_method === 'bachs' ? 'Bachs checkout' : 'Payment ref', o.paystack_ref ? <span className={s.mono}>{o.paystack_ref}</span> : ''],
               ['Referred', o.affiliate_id ? 'Yes, by a partner' : ''],
             ]} />
           </Panel>

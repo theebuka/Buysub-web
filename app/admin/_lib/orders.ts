@@ -35,7 +35,7 @@ export const receiptHref = (ref: string) => `/admin/receipt?ref=${enc(ref)}`
 export const orderHref = (ref: string) => `/admin/orders/${enc(ref)}`
 
 export const PAYMENT_LABELS: Record<string, string> = {
-  paystack: 'Paystack', whatsapp: 'WhatsApp', manual: 'Manual', bank_transfer: 'Bank transfer',
+  paystack: 'Paystack', bachs: 'Bachs', whatsapp: 'WhatsApp', manual: 'Manual', bank_transfer: 'Bank transfer',
   wallet: 'Wallet', cash: 'Cash', crypto: 'Crypto', pos: 'POS', coupon: 'Coupon', cashback: 'Cashback', free: 'No charge',
 }
 export const paymentLabel = (m: string | null | undefined) =>

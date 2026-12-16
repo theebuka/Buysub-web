@@ -50,6 +50,8 @@
  *                              shows the maintenance page; /admin does not)
  *   FIXTURE_SERVICES=off       /v2/status reports Paystack, WhatsApp, wallet and
  *                              partner applications switched off
+ *   FIXTURE_PROVIDER=bachs     /v2/status and the admin settings report Bachs as
+ *                              the card and bank payment provider
  *   PORT=9001                  listen elsewhere
  *
  * The list endpoints always carry their awkward cases inline: a very long
@@ -68,6 +70,7 @@ const VERIFY_OK = process.env.FIXTURE_VERIFY !== 'failed'
 const SHORT_BANNER = process.env.FIXTURE_BANNER === 'short'
 const MAINTENANCE = process.env.FIXTURE_MAINTENANCE === 'on'
 const SERVICES_ON = process.env.FIXTURE_SERVICES !== 'off'
+const PROVIDER = process.env.FIXTURE_PROVIDER === 'bachs' ? 'bachs' : 'paystack'
 
 // ── awkward values, kept in one place so they are easy to reuse ──────────
 const LONG_NAME =
@@ -760,6 +763,7 @@ const STATUS = {
     partner_applications: SERVICES_ON, reviews: true, referrals: true, payouts: true,
   },
   wallet_funding: { min_ngn: 1000, max_ngn: 500000 },
+  pay_provider: PROVIDER,
 }
 
 const REVIEWS = [
@@ -820,7 +824,7 @@ PARTNER_STATS.tier = {
 
 const ADMIN_FLAGS = {
   maintenance_mode: { enabled: MAINTENANCE, config: { message: 'We will be back shortly.' }, exists: true },
-  paystack_checkout: { enabled: true, config: {}, exists: true },
+  paystack_checkout: { enabled: true, config: { provider: PROVIDER }, exists: true },
   whatsapp_checkout: { enabled: true, config: { number: '2348107872916' }, exists: true },
   wallet_enabled: { enabled: true, config: {}, exists: true },
   wallet_funding: { enabled: true, config: { min_ngn: 1000, max_ngn: 500000 }, exists: true },

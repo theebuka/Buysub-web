@@ -14,6 +14,7 @@ import { Logo } from './SiteHeader'
 import { ROUTES, EXTERNAL } from '@/lib/routes'
 import { useEffect } from 'react'
 import { useSession, loadPartner } from '@/lib/useSession'
+import { useSiteStatus } from '@/lib/siteStatus'
 import css from './nav.module.css'
 
 type L = { label: string; href?: string; onClick?: () => void; external?: boolean }
@@ -81,6 +82,7 @@ export default function SiteFooter() {
   // Fetched once per session and shared with the header's menu.
   useEffect(() => { if (session.status === 'signed_in') loadPartner() }, [session.status])
   const cols = columns(session.status, !!session.partner)
+  const payProvider = useSiteStatus().pay_provider
   return (
     <footer className={css.footer}>
       <div className={css.footerInner}>
@@ -102,7 +104,7 @@ export default function SiteFooter() {
         <div className={css.footerBottom}>
           <span>© {new Date().getFullYear()} BuySub. All rights reserved.</span>
           <div className={css.payChips} aria-label="Ways to pay">
-            <span className={css.payChip}><Icon name="lock" size={12} /> Secured by Paystack</span>
+            <span className={css.payChip}><Icon name="lock" size={12} /> {payProvider === 'bachs' ? 'Secured by Bachs' : 'Secured by Paystack'}</span>
             <span className={css.payChip}><Icon name="card" size={12} /> Cards & transfer</span>
             <span className={css.payChip}><Icon name="message" size={12} /> WhatsApp orders</span>
           </div>

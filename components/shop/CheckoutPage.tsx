@@ -168,7 +168,7 @@ export default function CheckoutPage() {
                 <Button size="xl" full icon={coveredByWallet ? 'wallet' : 'lock'} loading={busy === 'paystack'} disabled={!!busy} onClick={pay}>
                   {coveredByWallet
                     ? `Pay ${format(t.total, currency)} from wallet`
-                    : `Pay ${format(toPay, currency)} with Paystack`}
+                    : status.pay_provider === 'paystack' ? `Pay ${format(toPay, currency)} with Paystack` : `Pay ${format(toPay, currency)}`}
                 </Button>
               )}
               {!canPay && status.services.whatsapp && (
