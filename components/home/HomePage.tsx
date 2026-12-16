@@ -25,6 +25,7 @@ import { useSiteStatus } from '@/lib/siteStatus'
 import { ROUTES } from '@/lib/routes'
 import { BRANDS, type Brand } from './brands'
 import BrandGlyph from './BrandGlyph'
+import HeroGlass from './HeroGlass'
 import s from './home.module.css'
 
 // The phone in the hero: a 3D mockup of the shop (shots.so, upscaled 4x with
@@ -370,12 +371,14 @@ export default function HomePage() {
   return (
     <div className={s.home}>
       <section className={s.hero} aria-labelledby="home-title">
+        <HeroGlass />
         <div className={s.titleCell}>
           <span className={s.cross} aria-hidden="true" />
           <h1 id="home-title" className={s.title}>
             <span className={s.titleLine}>Every subscription</span>{' '}
             <span className={s.titleLine}>you use, <span className={s.nowrap}>in one place.</span></span>
           </h1>
+          <ButtonLink href={ROUTES.shop} size="xl" iconRight="arrowRight" className={s.heroCta}>Shop now</ButtonLink>
         </div>
         <div className={s.stage}><Device /></div>
       </section>
