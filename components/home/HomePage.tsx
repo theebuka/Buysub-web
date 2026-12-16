@@ -378,6 +378,7 @@ export default function HomePage() {
             <span className={s.titleLine}>Every subscription</span>{' '}
             <span className={s.titleLine}>you use, <span className={s.nowrap}>in one place.</span></span>
           </h1>
+          <ButtonLink href={ROUTES.shop} size="xl" iconRight="arrowRight" className={s.heroCta}>Shop now</ButtonLink>
         </div>
         <div className={s.stage}><Device /></div>
       </section>

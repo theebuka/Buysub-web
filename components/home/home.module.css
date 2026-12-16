@@ -71,6 +71,12 @@
   .titleLine + .titleLine { animation-delay: .08s; }
 }
 @media (max-width: 1023.98px) { .title { max-width: none; } }
+/* Shop now, under the headline. The title cell stacks on desktop too. */
+.heroCta { margin-top: 32px; }
+/* 104px below it, not 72: the live chat bubble sits bottom left and the hero
+   ends at the fold, so the button has to clear it. */
+@media (min-width: 1024px) { .titleCell { flex-direction: column; align-items: flex-start; justify-content: flex-end; padding-bottom: 104px; } .heroCta { margin-top: 40px; } }
+@media (prefers-reduced-motion: no-preference) { .heroCta { animation: rise .9s var(--ease) .16s both; } }
 @keyframes rise { from { opacity: 0; transform: translateY(.35em); } to { opacity: 1; transform: none; } }
 
 /* The phone mockup. The image carries its own tilt and soft shadow (the
