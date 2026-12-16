@@ -27,7 +27,7 @@ export function itemsSummary(order: Pick<MyOrder, 'order_items'>): string {
 }
 
 export const PAYMENT_LABEL: Record<string, string> = {
-  paystack: 'Card or transfer', whatsapp: 'WhatsApp order', bank_transfer: 'Bank transfer',
+  paystack: 'Card or transfer', bachs: 'Card or transfer', whatsapp: 'WhatsApp order', bank_transfer: 'Bank transfer',
   cash: 'Cash', wallet: 'Wallet', free: 'No charge',
 }
 
@@ -40,7 +40,7 @@ export function orderValue(o: Pick<MyOrder, 'total_ngn' | 'wallet_ngn'>): number
 export function paymentLabel(o: Pick<MyOrder, 'payment_method' | 'wallet_ngn'>): string {
   const base = PAYMENT_LABEL[o.payment_method] || o.payment_method
   if (!(Number(o.wallet_ngn) > 0) || o.payment_method === 'wallet') return base
-  return o.payment_method === 'paystack' ? 'Wallet and card or transfer' : `${base} and wallet`
+  return o.payment_method === 'paystack' || o.payment_method === 'bachs' ? 'Wallet and card or transfer' : `${base} and wallet`
 }
 
 /**

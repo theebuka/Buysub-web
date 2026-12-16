@@ -30,7 +30,7 @@ function describe(t: Txn): { title: string; sub: string } {
 
 const QUICK = [2000, 5000, 10000, 20000]
 
-/** "Add money": card or transfer top-up via Paystack. Paystack sends the shopper back here with ?reference=. */
+/** "Add money": card or transfer top-up on the payment page (Paystack or Bachs), which sends the shopper back here. */
 function AddMoney({ min, max }: { min: number; max: number }) {
   const [amount, setAmount] = useState('')
   const [busy, setBusy] = useState(false)
@@ -67,14 +67,14 @@ function AddMoney({ min, max }: { min: number; max: number }) {
   )
 }
 
-/** Settles a top-up when Paystack returns here with ?reference=. Runs once. */
+/** Settles a top-up when the payment page returns here: Paystack with ?reference=, Bachs with ?checkout_id=. Runs once. */
 function useTopupReturn(onDone: () => void) {
   const ran = useRef(false)
   useEffect(() => {
     if (ran.current) return
     ran.current = true
     const q = new URLSearchParams(window.location.search)
-    const ref = q.get('reference') || q.get('trxref')
+    const ref = q.get('reference') || q.get('trxref') || q.get('checkout_id')
     if (!ref) return
     window.history.replaceState({}, '', window.location.pathname)
     const id = toast.loading('Confirming your top-up…')

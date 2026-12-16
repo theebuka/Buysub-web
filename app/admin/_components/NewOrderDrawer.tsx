@@ -324,7 +324,7 @@ export function NewOrderDrawer({
             <div>
               <div style={{ fontSize:'var(--bs-text-lg)', fontWeight:700, color:T.text }}>New manual order</div>
               <div style={{ fontSize:11, color:T.textMuted, marginTop:3 }}>
-                Recorded as placed by staff. No Paystack payment is taken.
+                Recorded as placed by staff. No card payment is taken.
               </div>
             </div>
             <button onClick={onClose} style={{
