@@ -17,7 +17,9 @@ import { PageHead } from '@/components/account/AccountShell'
 import { usePartner, referralLink } from './usePartner'
 import s from '@/components/account/account.module.css'
 
-type Kind = 'shop' | 'home' | 'category' | 'product'
+// The home page is the shop now (app.buysub.ng's root). A link to the
+// landing page comes back when buysub.ng serves it (domain plan, step 4).
+type Kind = 'shop' | 'category' | 'product'
 
 // A product as it looks in the shop, with the partner's link and what one
 // sale of its cheapest plan would earn them.
@@ -95,10 +97,9 @@ export default function PartnerLinks() {
   if (!affiliate) return null
   const code = affiliate.referral_code
   const path =
-    kind === 'home' ? '/'
-    : kind === 'category' && category ? categoryHref(category)
+    kind === 'category' && category ? categoryHref(category)
     : kind === 'product' && product ? productHref({ slug: product })
-    : '/shop'
+    : '/'
   const url = referralLink(code, path)
   const label = kind === 'product' ? products.find(p => p.slug === product)?.name : kind === 'category' && category ? `${categoryLabel(category)} on BuySub` : 'BuySub'
   const wa = `https://wa.me/?text=${encodeURIComponent(`${label ? `${label}: ` : ''}${url}`)}`
@@ -112,7 +113,6 @@ export default function PartnerLinks() {
             {p => (
               <Select {...p} value={kind} onChange={e => setKind(e.target.value as Kind)}>
                 <option value="shop">The shop</option>
-                <option value="home">The home page</option>
                 <option value="category">A category</option>
                 <option value="product">A product</option>
               </Select>

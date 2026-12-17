@@ -780,12 +780,12 @@ const INBOX = [
   { id: 'n2', kind: 'renewal', title: 'Spotify Duo ends on 10 October 2026', body: 'Renew now to keep it running without a gap.', href: '/account/subscriptions?renew=oi-spotify-duo-Quarterly', read_at: null, created_at: '2026-10-03T08:00:00Z' },
   { id: 'n3', kind: 'wallet', title: '₦5,000 added to your wallet', body: 'Your top-up was successful.', href: '/account/wallet', read_at: '2026-09-20T10:00:00Z', created_at: '2026-09-20T09:00:00Z' },
   { id: 'n4', kind: 'referral', title: 'You earned ₦500', body: 'A friend you invited made their first purchase. The reward is in your wallet.', href: '/account/referrals', read_at: '2026-09-11T10:00:00Z', created_at: '2026-09-11T09:00:00Z' },
-  { id: 'n5', kind: 'stock', title: 'NordVPN Plus is back in stock', body: null, href: '/shop/nordvpn-plus', read_at: '2026-09-01T10:00:00Z', created_at: '2026-09-01T09:00:00Z' },
+  { id: 'n5', kind: 'stock', title: 'NordVPN Plus is back in stock', body: null, href: '/nordvpn-plus', read_at: '2026-09-01T10:00:00Z', created_at: '2026-09-01T09:00:00Z' },
 ]
 
 const REFERRALS = {
   enabled: true, reward_ngn: 500, friend_reward_ngn: 300, min_order_ngn: 2000,
-  code: 'BSK7Q2MX', link: 'https://app.buysub.ng/shop?ref=BSK7Q2MX',
+  code: 'BSK7Q2MX', link: 'https://app.buysub.ng/?ref=BSK7Q2MX',
   earned_ngn: 1500, referred: 3, pending_orders: 1,
   rewards: [
     { id: 'rr1', friend: 'c•••@gmail.com', amount_ngn: 500, created_at: '2026-09-11T09:00:00Z' },

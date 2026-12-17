@@ -55,7 +55,7 @@ export default function ProductPage({ slug, initial }: { slug: string; initial: 
   if (missing) {
     return (
       <EmptyState icon="search" title="Product not found"
-        action={<ButtonLink href="/shop" icon="store">Browse the shop</ButtonLink>}>
+        action={<ButtonLink href="/" icon="store">Browse the shop</ButtonLink>}>
         It may have been renamed or removed.
       </EmptyState>
     )
@@ -77,7 +77,7 @@ export default function ProductPage({ slug, initial }: { slug: string; initial: 
   return (
     <div className={s.page} style={{ paddingBottom: 'var(--bs-space-12)' }}>
       <div className={s.crumbsGap}><Breadcrumbs items={[
-        { label: 'Shop', href: '/shop' },
+        { label: 'Shop', href: '/' },
         ...(cat ? [{ label: categoryLabel(cat), href: categoryHref(cat) }] : []),
         { label: product.name },
       ]} /></div>

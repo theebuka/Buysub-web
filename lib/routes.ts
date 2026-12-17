@@ -8,9 +8,12 @@
 
 export const ROUTES = {
   home: '/',
-  shop: '/shop',
-  shopCategory: (c: string) => `/shop/c/${encodeURIComponent(c)}`,
-  shopSearch: (q: string) => `/shop?q=${encodeURIComponent(q)}`,
+  // The shop is app.buysub.ng's root (domain plan). middleware.ts serves
+  // app/shop/* at these addresses and redirects the old /shop ones.
+  shop: '/',
+  shopCategory: (c: string) => `/c/${encodeURIComponent(c)}`,
+  shopSearch: (q: string) => `/?q=${encodeURIComponent(q)}`,
+  product: (slug: string) => `/${encodeURIComponent(slug)}`,
   cart: '/cart',
   checkout: '/checkout',
   help: '/help',

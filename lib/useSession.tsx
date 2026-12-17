@@ -145,7 +145,7 @@ export async function loadWallet(): Promise<void> {
   if (r.ok && Number.isFinite(n)) set({ walletNGN: n })
 }
 
-export async function signOut(to = '/shop'): Promise<void> {
+export async function signOut(to = '/'): Promise<void> {
   await supabaseSignOut()
   set({ ...INITIAL, status: 'signed_out' })
   window.location.href = to

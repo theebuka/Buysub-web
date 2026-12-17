@@ -157,7 +157,7 @@ export function CartLines({ compact, onNavigate }: { compact?: boolean; onNaviga
 export function CartEmpty({ onBrowse }: { onBrowse?: () => void }) {
   return (
     <EmptyState icon="cart" title="Your cart is empty"
-      action={<ButtonLink href="/shop" icon="store" onClick={onBrowse}>Browse the shop</ButtonLink>}>
+      action={<ButtonLink href="/" icon="store" onClick={onBrowse}>Browse the shop</ButtonLink>}>
       Add a subscription and it will show up here.
     </EmptyState>
   )

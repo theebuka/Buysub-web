@@ -108,7 +108,7 @@ export default function OrderDetail({ orderRef }: { orderRef: string }) {
                   <ItemLogo item={it} />
                   <div className={s.rowMain}>
                     {it.products?.slug
-                      ? <Link href={`/shop/${it.products.slug}`} className={s.rowTitle} style={{ color: 'var(--bs-text-primary)' }}>{it.product_name}</Link>
+                      ? <Link href={`/${encodeURIComponent(it.products.slug)}`} className={s.rowTitle} style={{ color: 'var(--bs-text-primary)' }}>{it.product_name}</Link>
                       : <span className={s.rowTitle}>{it.product_name}</span>}
                     <span className={s.rowSub}>
                       {it.billing_type === 'one_time' ? 'One-time' : it.billing_period}

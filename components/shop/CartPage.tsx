@@ -15,7 +15,7 @@ export default function CartPage() {
 
   return (
     <div className={s.page}>
-      <PageHeader crumbs={[{ label: 'Shop', href: '/shop' }, { label: 'Cart' }]} title="Your cart" />
+      <PageHeader crumbs={[{ label: 'Shop', href: '/' }, { label: 'Cart' }]} title="Your cart" />
       {msg && <Notice tone="warn" onClose={clearMsg}>{msg}</Notice>}
       {!mounted ? null : n === 0 ? <CartEmpty /> : (
         <div className={s.twoCol}>
@@ -23,7 +23,7 @@ export default function CartPage() {
           <Card className={s.sticky}>
             <Totals />
             <ButtonLink href="/checkout" size="xl" full iconRight="arrowRight">Checkout</ButtonLink>
-            <ButtonLink href="/shop" variant="ghost" full size="md">Continue shopping</ButtonLink>
+            <ButtonLink href="/" variant="ghost" full size="md">Continue shopping</ButtonLink>
           </Card>
         </div>
       )}

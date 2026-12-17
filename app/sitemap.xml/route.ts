@@ -27,13 +27,13 @@ export async function GET() {
   const cats = new Set<string>()
   for (const p of list) getCategoryList(p).forEach(c => cats.add(c))
   const urls: { loc: string; lastmod?: string; freq: string; priority: number }[] = [
+    // The shop is the app's root.
     { loc: `${SITE_URL}/`, freq: 'daily', priority: 1 },
-    { loc: `${SITE_URL}/shop`, freq: 'daily', priority: 0.9 },
     { loc: `${SITE_URL}/partners`, freq: 'monthly', priority: 0.5 },
     { loc: `${SITE_URL}/help`, freq: 'monthly', priority: 0.4 },
-    ...[...cats].map(c => ({ loc: `${SITE_URL}/shop/c/${encodeURIComponent(c)}`, freq: 'weekly', priority: 0.7 })),
+    ...[...cats].map(c => ({ loc: `${SITE_URL}/c/${encodeURIComponent(c)}`, freq: 'weekly', priority: 0.7 })),
     ...list.filter(p => p.slug).map(p => ({
-      loc: `${SITE_URL}/shop/${encodeURIComponent(p.slug)}`,
+      loc: `${SITE_URL}/${encodeURIComponent(p.slug)}`,
       lastmod: (p as any).updated_at ? new Date((p as any).updated_at).toISOString() : undefined,
       freq: 'weekly',
       priority: 0.8,

@@ -115,7 +115,7 @@ function ReviewForm({ product, onSaved }: { product: Product; onSaved: () => voi
   }, [session.status, product.id])
 
   if (session.status === 'signed_out') {
-    return <p className={s.muted}>Bought this? <Link className={s.inlineLink} href={`/login?next=${encodeURIComponent(`/shop/${product.slug}#reviews`)}`}>Sign in</Link> to review it.</p>
+    return <p className={s.muted}>Bought this? <Link className={s.inlineLink} href={`/login?next=${encodeURIComponent(`/${product.slug}#reviews`)}`}>Sign in</Link> to review it.</p>
   }
   if (!mine?.enabled || !mine.can_review) return null
 

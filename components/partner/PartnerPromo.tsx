@@ -117,7 +117,7 @@ export default function PartnerPromo({ headingLevel = 'h2', open = true, product
           </div>
           <div className={s.field}>
             <span className={s.fieldLabel}>Your link</span>
-            <span className={s.fieldUrl}>app.buysub.ng/shop?ref=<b key={code} className={s.code}>{code}</b></span>
+            <span className={s.fieldUrl}>app.buysub.ng/?ref=<b key={code} className={s.code}>{code}</b></span>
             <Icon name="copy" size={18} />
           </div>
         </div>

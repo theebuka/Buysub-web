@@ -43,7 +43,7 @@ export function ReviewsTab() {
         </div>
       ),
     },
-    { key: 'product', header: 'Product', cell: r => r.products ? <Link href={`/shop/${encodeURIComponent(r.products.slug)}#reviews`} className={s.link} target="_blank">{r.products.name}</Link> : '-' },
+    { key: 'product', header: 'Product', cell: r => r.products ? <Link href={`/${encodeURIComponent(r.products.slug)}#reviews`} className={s.link} target="_blank">{r.products.name}</Link> : '-' },
     { key: 'date', header: 'Posted', cell: r => <span className={s.secondary}>{fmtDate(r.created_at)}</span> },
     { key: 'status', header: 'Status', cell: r => <Badge tone={r.status === 'published' ? 'success' : 'neutral'}>{r.status === 'published' ? 'Published' : 'Hidden'}</Badge> },
     {

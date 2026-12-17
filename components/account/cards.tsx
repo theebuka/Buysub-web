@@ -22,7 +22,7 @@ export function PlanCard({ sub }: { sub: Subscription }) {
   const total = Math.max(1, sub.end.getTime() - sub.start.getTime())
   const used = Math.min(1, Math.max(0, (Date.now() - sub.start.getTime()) / total))
   const cat = sub.item.category ? categoryLabel(String(sub.item.category).split(',')[0].trim().toLowerCase()) : null
-  const href = sub.item.products?.slug ? `/shop/${sub.item.products.slug}` : null
+  const href = sub.item.products?.slug ? `/${encodeURIComponent(sub.item.products.slug)}` : null
   return (
     <article className={`${s.plan} ${ended ? s.planEnded : ''}`}>
       <div className={s.planTop}>
@@ -100,7 +100,7 @@ export function OrderCard({ o }: { o: MyOrder }) {
                 <ItemLogo item={it} size={40} />
                 <div className={s.itemMain}>
                   {it.products?.slug
-                    ? <Link href={`/shop/${it.products.slug}`} className={s.itemName}>{it.product_name}</Link>
+                    ? <Link href={`/${encodeURIComponent(it.products.slug)}`} className={s.itemName}>{it.product_name}</Link>
                     : <span className={s.itemName}>{it.product_name}</span>}
                   <span className={s.itemSub}>{it.billing_type === 'one_time' ? 'One-time' : it.billing_period}{Number(it.quantity) > 1 ? ` · Qty ${it.quantity}` : ''}</span>
                 </div>

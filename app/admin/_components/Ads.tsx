@@ -106,7 +106,7 @@ export function AdsTab() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={form.image_url} alt="Preview" style={{ width: '100%', maxHeight: 160, objectFit: 'cover', borderRadius: 'var(--bs-radius-md)', border: '1px solid var(--bs-border-subtle)' }} />
               )}
-              <TextField label="Link" value={form.link} onChange={v => set('link')(v.trim())} placeholder="/shop/c/ai or https://…" />
+              <TextField label="Link" value={form.link} onChange={v => set('link')(v.trim())} placeholder="/c/ai or https://…" />
             </FormSection>
             <FormSection title="Where and when">
               <SelectField label="Placement" value={form.placement} onChange={set('placement')} options={PLACEMENTS} />

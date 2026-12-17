@@ -32,7 +32,7 @@ function LinkVisual() {
         {['Shop', 'Product', 'Category'].map((t, i) => <span key={t} className={`${h.tab} ${i === 1 ? h.tabOn : ''}`}>{t}</span>)}
       </div>
       <span className={h.field}><span className={h.fieldText} style={{ letterSpacing: 0, color: 'var(--bs-text-primary)' }}>Netflix Premium</span><Icon name="chevronDown" size={14} /></span>
-      <span className={s.linkOut}><span className={s.linkUrl}>…/shop/netflix-premium?ref=<b>YOU</b></span><Icon name="copy" size={14} /></span>
+      <span className={s.linkOut}><span className={s.linkUrl}>…/netflix-premium?ref=<b>YOU</b></span><Icon name="copy" size={14} /></span>
     </div>
   )
 }

@@ -154,7 +154,7 @@ export default function PartnerShell({ children }: { children: ReactNode }) {
 
 /** The partner's main link with copy and WhatsApp share. */
 export function MainLink({ code }: { code: string }) {
-  const url = referralLink(code, '/shop')
+  const url = referralLink(code, '/')
   const wa = `https://wa.me/?text=${encodeURIComponent(`Get your subscriptions in Naira on BuySub: ${url}`)}`
   return (
     <div style={{ display: 'flex', gap: 'var(--bs-space-2)', flexWrap: 'wrap', alignItems: 'center' }}>
