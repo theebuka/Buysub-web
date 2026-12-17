@@ -8,6 +8,7 @@ import { Button, StatusBadge } from '@/components/ui'
 import { AdminHead, ListRow, Panel, PanelLink, Stats, adminStyles as s } from '@/components/admin/AdminUI'
 import { TableState } from '@/components/admin/DataTable'
 import { useApi } from '@/lib/useApi'
+import { useSession } from '@/lib/useSession'
 import { fmtDate, fmtDateTime, fmtNGN } from '@/lib/format'
 import { orderHref } from '../_lib/orders'
 
@@ -61,6 +62,77 @@ function RevenueChart({ days }: { days: NonNullable<Stats['revenue_by_day']> }) 
   )
 }
 
+// ── Bachs balance ──────────────────────────────────────────────
+// Admins and super admins only (the API refuses support agents, and a 403
+// would send them to /login, so the request isn't made for them). Hidden
+// until Bachs is set up.
+
+type BachsBalanceData = {
+  configured: boolean
+  environment?: 'sandbox' | 'live'
+  balances?: { currency: string; available: number; pending: number; reserve: number }[]
+  next_payout?: { currency: string; at: string; interval: string } | null
+  fetched_at?: string
+}
+
+const SENIOR = ['admin', 'super_admin']
+
+function money(n: number, currency: string) {
+  if (currency === 'NGN') return fmtNGN(n)
+  try { return new Intl.NumberFormat('en-NG', { style: 'currency', currency }).format(n) } catch { return `${currency} ${n.toLocaleString()}` }
+}
+
+function Figure({ label, value, sub }: { label: string; value: React.ReactNode; sub?: React.ReactNode }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+      <span className={s.statLabel}>{label}</span>
+      <span className={s.statValue}>{value}</span>
+      {sub && <span className={s.statSub}>{sub}</span>}
+    </div>
+  )
+}
+
+function BachsBalance() {
+  const session = useSession()
+  const senior = SENIOR.includes(session.user?.role || '')
+  const { data, loading, error, reload } = useApi<BachsBalanceData>(senior ? '/v2/admin/bachs/balance' : null)
+  if (!senior || (data && !data.configured)) return null
+
+  const ngn = data?.balances?.find(b => b.currency === 'NGN') ?? { currency: 'NGN', available: 0, pending: 0, reserve: 0 }
+  const others = (data?.balances || []).filter(b => b.currency !== 'NGN' && (b.available || b.pending || b.reserve))
+  const payout = data?.next_payout
+
+  return (
+    <Panel pad title="Bachs balance" action={
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--bs-space-3)', whiteSpace: 'nowrap' }}>
+        {data?.environment === 'sandbox' && <span className={s.muted} style={{ fontSize: 'var(--bs-text-xs)' }}>Sandbox</span>}
+        <Button size="sm" variant="ghost" onClick={reload} loading={loading && !!data}>Refresh</Button>
+      </div>
+    }>
+      {!data && loading ? (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 'var(--bs-space-4)' }}>
+          {Array.from({ length: 3 }, (_, i) => <div key={i}><span className={s.skel} style={{ width: '50%' }} /><span className={s.skel} style={{ width: '70%', height: 20, marginTop: 6 }} /></div>)}
+        </div>
+      ) : !data ? (
+        <TableState error title="Couldn’t load the Bachs balance" action={<Button size="sm" variant="secondary" onClick={reload}>Try again</Button>}>{error}</TableState>
+      ) : (
+        <>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 'var(--bs-space-4)' }}>
+            <Figure label="Available" value={money(ngn.available, 'NGN')} sub="Ready to pay out" />
+            <Figure label="Settling" value={money(ngn.pending, 'NGN')} sub="Collected, not yet available" />
+            {ngn.reserve > 0 && <Figure label="Held in reserve" value={money(ngn.reserve, 'NGN')} sub="Held against chargebacks" />}
+            <Figure label="Next payout" value={payout ? fmtDateTime(payout.at) : 'None scheduled'} sub={payout?.interval ? `${payout.interval[0].toUpperCase()}${payout.interval.slice(1)} payouts` : undefined} />
+          </div>
+          <p className={s.muted} style={{ marginTop: 'var(--bs-space-4)', fontSize: 'var(--bs-text-xs)' }}>
+            Updated {new Date(data.fetched_at || Date.now()).toLocaleTimeString('en-NG', { hour: 'numeric', minute: '2-digit' })}
+            {others.length > 0 && <>. Also held: {others.map(b => `${money(b.available, b.currency)} available${b.pending ? `, ${money(b.pending, b.currency)} settling` : ''}`).join('; ')}</>}
+          </p>
+        </>
+      )}
+    </Panel>
+  )
+}
+
 export function OverviewTab() {
   const { data: st, loading, error, reload } = useApi<Stats>('/v2/admin/stats')
 
@@ -98,6 +170,8 @@ export function OverviewTab() {
         { label: 'Partner applications', value: st.partners_pending || 0, href: '/admin/partners?status=pending_review', attention: st.partners_pending > 0 },
         { label: 'Products live', value: `${(st.products_active || 0).toLocaleString()} of ${(st.products_total || 0).toLocaleString()}`, href: '/admin/products' },
       ]} />
+
+      <BachsBalance />
 
       <RevenueChart days={days} />
 
