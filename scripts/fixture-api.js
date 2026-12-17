@@ -38,7 +38,7 @@
  * Variants (singular endpoints that cannot show two states at once):
  *   FIXTURE_PROFILE=nameless   full_name is empty, so anything deriving a
  *                              display name falls back to the email address
- *   FIXTURE_WALLET=zero        wallet balance is 0
+ *   FIXTURE_WALLET=zero        wallet balance is 0 (a number sets the balance in NGN)
  *   FIXTURE_PARTNER=pending    partner status: approved (default) | pending |
  *                              rejected | none. `none` returns no profile, which
  *                              is the "No partner profile" branch. `new` is
@@ -65,6 +65,7 @@ const http = require('http')
 const PORT = Number(process.env.PORT || 8787)
 const NAMELESS = process.env.FIXTURE_PROFILE === 'nameless'
 const ZERO_WALLET = process.env.FIXTURE_WALLET === 'zero'
+const WALLET_NGN = ZERO_WALLET ? 0 : (Number(process.env.FIXTURE_WALLET) || 18300)
 const PARTNER = process.env.FIXTURE_PARTNER || 'approved'
 const VERIFY_OK = process.env.FIXTURE_VERIFY !== 'failed'
 const SHORT_BANNER = process.env.FIXTURE_BANNER === 'short'
@@ -972,7 +973,7 @@ const ROUTES = [
   }],
   [/^\/v2\/me\/messages$/,              () => ({ ok: true, data: MESSAGES })],
   [/^\/v2\/me\/messages\/[^/]+\/read$/, () => ({ ok: true })],
-  [/^\/v2\/me\/wallet$/,                () => ({ ok: true, data: { balance_ngn: ZERO_WALLET ? 0 : 18300 } })],
+  [/^\/v2\/me\/wallet$/,                () => ({ ok: true, data: { balance_ngn: WALLET_NGN } })],
   [/^\/v2\/me\/wallet\/transactions$/,  () => ({ ok: true, data: TXNS })],
   [/^\/v2\/partners\/me\/stats$/,        () => ({ ok: true, data: PARTNER_STATS })],
   [/^\/v2\/affiliates\/me\/commissions$/, q => {

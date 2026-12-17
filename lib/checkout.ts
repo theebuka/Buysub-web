@@ -201,6 +201,28 @@ export async function applyPromoCode(rawCode: string, cart: Cart): Promise<strin
   }
 }
 
+// ── Wallet ────────────────────────────────────────────────────
+/**
+ * Bachs refuses a card payment under this (NGN). Mirrors BACHS_MIN_NGN in
+ * buysub-api-deploy/src/features/bachs.ts, where apply_order_wallet
+ * (migration 28) leaves at least this on the card.
+ */
+export const BACHS_MIN_NGN = 100
+
+/**
+ * How much of the wallet an order will take, in NGN, as the API applies it:
+ * all of the order if the balance covers it, else the whole balance, except
+ * that with Bachs a card part under ₦100 is raised to ₦100 (the wallet keeps
+ * the difference). 0 when the whole order is under the minimum and the
+ * wallet can't cover it; the API refuses that order's wallet payment.
+ */
+export function walletToApply(balanceNGN: number, totalNGN: number, provider: 'paystack' | 'bachs'): number {
+  if (balanceNGN <= 0 || totalNGN <= 0) return 0
+  if (balanceNGN >= totalNGN) return totalNGN
+  if (provider === 'bachs' && totalNGN - balanceNGN < BACHS_MIN_NGN) return Math.max(0, totalNGN - BACHS_MIN_NGN)
+  return balanceNGN
+}
+
 // ── Customer details ──────────────────────────────────────────
 export type CustomerDetails = { email: string; name: string; phone: string }
 
