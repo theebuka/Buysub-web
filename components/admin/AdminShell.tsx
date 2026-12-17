@@ -5,7 +5,7 @@
 // The section list and counts are passed in by app/admin/(console)/layout.
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { useRoutePath } from '@/lib/routePath'
 import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { Drawer, Icon, IconButton, Kbd, type IconName } from '@/components/ui'
 import { useTheme } from '@/lib/theme'
@@ -75,7 +75,7 @@ export function AdminShell({ sections, groups, email, role, crumb, children }: {
   crumb?: string
   children: ReactNode
 }) {
-  const pathname = usePathname() || '/admin'
+  const pathname = useRoutePath() || '/admin'
   const [menu, setMenu] = useState(false)
   const [palette, setPalette] = useState(false)
 

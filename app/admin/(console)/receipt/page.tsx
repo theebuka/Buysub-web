@@ -20,7 +20,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { getAccessToken } from '@/lib/session'
+import { getAccessToken, getSupabase } from '@/lib/session'
 import { API_BASE } from '@/lib/config'
 import { FX } from '@/lib/constants'
 import { Button, IconButton, Select, WhatsAppGlyph } from '@/components/ui'
@@ -598,8 +598,11 @@ export default function ReceiptGenerator() {
 
   /* Sales rep auto-set from logged-in admin */
   useEffect(() => {
-    const email = (() => { try { for (const key of Object.keys(localStorage)) { if (key.startsWith('sb-') && key.endsWith('-auth-token')) { const s = JSON.parse(localStorage.getItem(key) || '{}'); return s?.user?.email || '' } } } catch {} return '' })()
-    if (email) setSalesRep(email.split('@')[0])
+    // The session is in cookies now (lib/cookies.ts); ask the client for it.
+    getSupabase().auth.getSession().then(({ data }) => {
+      const email = data.session?.user?.email || ''
+      if (email) setSalesRep(email.split('@')[0])
+    }).catch(() => {})
   }, [])
 
   const onProductSelect = (itemId: string, product: Product | null) => {
