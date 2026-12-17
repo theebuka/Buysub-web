@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation"
 // refactor. They render on exactly the routes the old pair did.
 import SiteHeader from "./nav/SiteHeader"
 import SiteFooter from "./nav/SiteFooter"
-import MaintenanceGate from "./MaintenanceGate"
+import MaintenanceGate, { MaintenanceStrip } from "./MaintenanceGate"
 import { SavedSync } from "@/lib/saved"
 import { CartSync } from "@/lib/cartSync"
 import { toast } from "sonner"
@@ -104,6 +104,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      <MaintenanceStrip />
       {banner && !isAdmin && (
         // Phase 11 made the whole bar one <button> (it had been a
         // click-to-dismiss <div> with no role and no accessible name) and moved
