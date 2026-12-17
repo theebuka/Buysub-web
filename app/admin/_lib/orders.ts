@@ -8,8 +8,12 @@
 import { authFetch } from '@/lib/apiAuth'
 import { invalidate } from '@/lib/useApi'
 
+export type PaymentFlag = { action: string; metadata: Record<string, any> | null; created_at: string }
+
 export type AdminOrder = {
   id: string; order_ref: string; status: string
+  /** Payments that need a person: overpaid, paid twice, short, disputed (newest last). */
+  payment_flags?: PaymentFlag[]
   customer_id?: string | null; customer_name: string | null; customer_email: string | null; customer_phone: string | null
   payment_method: string | null; currency: string; fx_rate?: number | null; display_total?: number | null
   subtotal_ngn: number; discount_ngn: number; wallet_ngn?: number | null; tax_ngn?: number | null; total_ngn: number
