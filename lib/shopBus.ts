@@ -1,7 +1,7 @@
 // ============================================================
 // BUYSUB — Site header → catalog messages
 // ============================================================
-// On a catalog page (/shop, /shop/c/*) the header's search and Browse menu
+// On a catalog page (the shop, a category) the header's search and Browse menu
 // update the catalog in place with these window events, keeping scroll,
 // quick view and loaded state. Anywhere else they navigate to the catalog
 // URL. The cart has its own store (setCartDrawer in lib/cart.ts).
@@ -12,11 +12,11 @@ export const SHOP_EVENTS = {
   category: 'bs:shop-category',   // detail: { category: string }
 } as const
 
-const onCatalog = () => {
-  if (typeof window === 'undefined') return false
-  const p = window.location.pathname.replace(/\/+$/, '')
-  return p === '/shop' || p.startsWith('/shop/c/')
-}
+// ShopPage says when it's mounted. The address can't tell: the shop is "/"
+// on app.buysub.ng, and "/" is the landing page on buysub.ng.
+let catalogMounted = false
+export const markCatalog = (on: boolean) => { catalogMounted = on }
+const onCatalog = () => typeof window !== 'undefined' && catalogMounted
 
 function send(name: string, detail: any, fallbackUrl: string) {
   if (onCatalog()) {
@@ -29,6 +29,6 @@ function send(name: string, detail: any, fallbackUrl: string) {
 
 export const shop = {
   openSearch: () => window.dispatchEvent(new Event(SHOP_EVENTS.openSearch)),
-  search: (q: string) => send(SHOP_EVENTS.search, { q }, `/shop?q=${encodeURIComponent(q)}`),
-  category: (category: string) => send(SHOP_EVENTS.category, { category }, category === 'all' ? '/shop' : `/shop/c/${encodeURIComponent(category)}`),
+  search: (q: string) => send(SHOP_EVENTS.search, { q }, `/?q=${encodeURIComponent(q)}`),
+  category: (category: string) => send(SHOP_EVENTS.category, { category }, category === 'all' ? '/' : `/c/${encodeURIComponent(category)}`),
 }

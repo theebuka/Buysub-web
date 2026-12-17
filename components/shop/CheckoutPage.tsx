@@ -130,7 +130,7 @@ export default function CheckoutPage() {
 
   return (
     <div className={s.page}>
-      <PageHeader crumbs={[{ label: 'Shop', href: '/shop' }, { label: 'Cart', href: '/cart' }, { label: 'Checkout' }]} title="Checkout" />
+      <PageHeader crumbs={[{ label: 'Shop', href: '/' }, { label: 'Cart', href: '/cart' }, { label: 'Checkout' }]} title="Checkout" />
       {msg && <Notice tone="warn" onClose={clearMsg}>{msg}</Notice>}
       {!mounted ? null : n === 0 ? <CartEmpty /> : (
         <div className={s.twoCol}>

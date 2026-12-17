@@ -45,15 +45,15 @@ export async function generateMetadata({ params }: Params) {
   return {
     title,
     description,
-    openGraph: { title, description, type: 'website', url: `${SITE_URL}/shop/${encodeURIComponent(p.slug)}` },
-    alternates: { canonical: `${SITE_URL}/shop/${encodeURIComponent(p.slug)}` },
+    openGraph: { title, description, type: 'website', url: `${SITE_URL}/${encodeURIComponent(p.slug)}` },
+    alternates: { canonical: `${SITE_URL}/${encodeURIComponent(p.slug)}` },
   }
 }
 
 // schema.org Product + BreadcrumbList, so search results can show the price
 // range, stock and rating. Only facts the page itself shows.
 function structuredData(p: Product) {
-  const url = `${SITE_URL}/shop/${encodeURIComponent(p.slug)}`
+  const url = `${SITE_URL}/${encodeURIComponent(p.slug)}`
   const prices = availablePeriods(p).map(k => priceFor(p, k)).filter((n): n is number => n !== null)
   const product: Record<string, any> = {
     '@context': 'https://schema.org',
@@ -85,8 +85,8 @@ function structuredData(p: Product) {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Shop', item: `${SITE_URL}/shop` },
-      ...(cat ? [{ '@type': 'ListItem', position: 2, name: categoryLabel(cat), item: `${SITE_URL}/shop/c/${encodeURIComponent(cat)}` }] : []),
+      { '@type': 'ListItem', position: 1, name: 'Shop', item: `${SITE_URL}/` },
+      ...(cat ? [{ '@type': 'ListItem', position: 2, name: categoryLabel(cat), item: `${SITE_URL}/c/${encodeURIComponent(cat)}` }] : []),
       { '@type': 'ListItem', position: cat ? 3 : 2, name: p.name, item: url },
     ],
   }

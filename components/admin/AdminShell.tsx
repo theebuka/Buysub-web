@@ -50,7 +50,7 @@ function SideNav({ sections, groups, pathname, email, role, onNavigate }: {
         ))}
       </nav>
       <div className={s.sideFoot}>
-        <Link href="/shop" className={s.navLink} onClick={onNavigate}><Icon name="external" size={16} />View store</Link>
+        <Link href="/" className={s.navLink} onClick={onNavigate}><Icon name="external" size={16} />View store</Link>
         <button type="button" className={s.navLink} onClick={toggle} style={{ border: 'none', background: 'transparent', cursor: 'pointer', fontFamily: 'inherit', width: '100%' }}>
           <Icon name={isDark ? 'sun' : 'moon'} size={16} />{isDark ? 'Light theme' : 'Dark theme'}
         </button>

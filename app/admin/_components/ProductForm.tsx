@@ -130,7 +130,7 @@ export function ProductEditor({ open, form, setForm, onSave, onClose, saving, is
       open={open}
       onClose={onClose}
       title={isNew ? 'New product' : form.name || 'Edit product'}
-      subtitle={!isNew && form.slug ? `/shop/${form.slug}` : undefined}
+      subtitle={!isNew && form.slug ? `/${form.slug}` : undefined}
       width={680}
       footer={<>
         <Button size="md" variant="secondary" onClick={onClose} disabled={saving}>Cancel</Button>
@@ -173,7 +173,7 @@ export function ProductEditor({ open, form, setForm, onSave, onClose, saving, is
           <SwitchRow label="Featured" hint="Listed first on the home page and in the shop’s Recommended order." checked={!!form.featured} onChange={v => set('featured', v)} />
         </FormSection>
 
-        <FormSection title="Product page" hint={`Optional. Shown on /shop/${form.slug || slugify(form.name || '') || 'slug'} and in the quick view. Blank fields are hidden.`}>
+        <FormSection title="Product page" hint={`Optional. Shown on /${form.slug || slugify(form.name || '') || 'slug'} and in the quick view. Blank fields are hidden.`}>
           <ProductPageFields form={form} setForm={setForm} />
         </FormSection>
 

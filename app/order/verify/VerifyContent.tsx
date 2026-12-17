@@ -128,7 +128,7 @@ function OrderSummary({ summary }: { summary: Summary }) {
           <li key={n} className={s.item}>
             <ProductLogo product={{ name: i.name, domain: i.domain, image_url: i.image_url }} size={40} radius="var(--bs-radius-md)" />
             <div style={{ minWidth: 0 }}>
-              <div className={s.itemName}>{i.slug ? <Link href={`/shop/${i.slug}`}>{i.name}</Link> : i.name}</div>
+              <div className={s.itemName}>{i.slug ? <Link href={`/${encodeURIComponent(i.slug)}`}>{i.name}</Link> : i.name}</div>
               <div className={s.itemMeta}>{itemMeta(i)}</div>
             </div>
             <div className={s.itemAmt}>{fmtNGN(i.total_ngn)}</div>
@@ -173,7 +173,7 @@ function Success({ orderRef, summary }: { orderRef: string; summary: Summary | n
 
       <div className={s.actions}>
         {orderRef && <ButtonLink href={ROUTES.account.order(orderRef)} size="lg">Track your order</ButtonLink>}
-        <ButtonLink href="/shop" size="lg" variant="secondary">Continue shopping</ButtonLink>
+        <ButtonLink href="/" size="lg" variant="secondary">Continue shopping</ButtonLink>
       </div>
 
       <p className={s.help}>

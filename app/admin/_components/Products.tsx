@@ -164,7 +164,7 @@ export function ProductsTab() {
       key: 'actions', header: <span className="sr-only">Actions</span>, align: 'right', width: 150,
       cell: p => (
         <span style={{ display: 'inline-flex', gap: 'var(--bs-space-1)' }}>
-          <Link href={`/shop/${p.slug}`} target="_blank" className={s.panelLink} style={{ alignSelf: 'center', marginRight: 'var(--bs-space-2)' }}>View</Link>
+          <Link href={`/${encodeURIComponent(p.slug)}`} target="_blank" className={s.panelLink} style={{ alignSelf: 'center', marginRight: 'var(--bs-space-2)' }}>View</Link>
           <Button size="sm" variant="secondary" onClick={() => setEditing({ id: p.id, form: toForm(p) })}>Edit</Button>
         </span>
       ),
@@ -205,7 +205,7 @@ export function ProductsTab() {
             ? <span className={s.pcardPrice}><b>{fmtNGN(fp.price)}</b><span>{p.billing_type === 'one_time' ? 'one-time' : `${n} ${n === 1 ? 'plan' : 'plans'}`}</span></span>
             : <span className={s.muted}>Not priced</span>}
           <span className={s.pcardActions}>
-            <Link href={`/shop/${p.slug}`} target="_blank" className={s.panelLink}>View</Link>
+            <Link href={`/${encodeURIComponent(p.slug)}`} target="_blank" className={s.panelLink}>View</Link>
             <Button size="sm" variant="secondary" onClick={() => setEditing({ id: p.id, form: toForm(p) })}>Edit</Button>
           </span>
         </div>

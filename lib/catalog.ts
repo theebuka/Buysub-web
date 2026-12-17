@@ -104,5 +104,5 @@ export function related(p: Product, all: Product[], n = 6): Product[] {
 }
 
 export const periodName = (k: string) => PERIODS[k]?.name ?? k
-export const productHref = (p: Pick<Product, 'slug'>) => `/shop/${encodeURIComponent(p.slug)}`
-export const categoryHref = (c: string) => `/shop/c/${encodeURIComponent(c)}`
+export const productHref = (p: Pick<Product, 'slug'>) => `/${encodeURIComponent(p.slug)}`
+export const categoryHref = (c: string) => `/c/${encodeURIComponent(c)}`

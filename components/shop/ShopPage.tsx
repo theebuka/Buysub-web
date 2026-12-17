@@ -24,7 +24,7 @@ import { getCategoryList, isInStock, norm, TAB_ORDER, type Product } from '@/lib
 import { fromPrice } from '@/lib/pricing'
 import { categoryLabel, fmtNGN } from '@/lib/format'
 import { isOneTime } from '@/lib/catalog'
-import { SHOP_EVENTS } from '@/lib/shopBus'
+import { SHOP_EVENTS, markCatalog } from '@/lib/shopBus'
 import { ProductCard, ProductCardSkeleton } from './ProductCard'
 import { QuickView, useQuickView } from './QuickView'
 import { Notice, useCartReconcile } from './CartContents'
@@ -73,7 +73,7 @@ function writeUrl(f: Filters) {
   if (f.stock) q.set('stock', '1')
   if (f.tag) q.set('tag', f.tag)
   if (f.billing) q.set('billing', f.billing)
-  const path = f.category === 'all' ? '/shop' : `/shop/c/${encodeURIComponent(f.category)}`
+  const path = f.category === 'all' ? '/' : `/c/${encodeURIComponent(f.category)}`
   const qs = q.toString()
   const next = qs ? `${path}?${qs}` : path
   if (window.location.pathname + window.location.search !== next) window.history.replaceState(window.history.state, '', next)
@@ -199,6 +199,7 @@ function FilterPanel({ f, set, cats, counts, total, activeCount, onClear, footer
 
 export default function ShopPage({ initialCategory }: { initialCategory?: string }) {
   const { referralCode, affiliateInfo, clearReferral } = useReferral()
+  useEffect(() => { markCatalog(true); return () => markCatalog(false) }, [])
   void referralCode
   const { bannerAds, sidebarAds, sponsoredCards } = useShopAds()
   const { products, loading } = useProducts()
