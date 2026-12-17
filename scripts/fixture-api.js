@@ -1082,7 +1082,18 @@ const ROUTES = [
   [/^\/v2\/admin\/orders\/[^/]+$/, (q, path) => {
     const ref = decodeURIComponent(path.split('/').pop())
     const hit = ADMIN_ORDERS.find(o => o.order_ref === ref || o.id === ref)
-    return hit ? { ok: true, data: hit } : { ok: false, error: 'Order not found' }
+    if (!hit) return { ok: false, error: 'Order not found' }
+    // The first paid order carries a dispute, the first pending one a short
+    // transfer, so the admin order page's payment notices can be seen.
+    const firstPaid = ADMIN_ORDERS.find(o => o.status === 'paid')
+    const firstPending = ADMIN_ORDERS.find(o => o.status === 'pending')
+    const flags = hit === firstPaid ? [
+      { action: 'dispute_opened', created_at: '2026-12-15T09:12:00Z', metadata: { amount: '50000.00', currency: 'NGN', reason: 'product_not_received', response_deadline_at: '2027-01-05T23:59:00Z' } },
+      { action: 'dispute_lost', created_at: '2026-12-17T08:40:00Z', metadata: { amount: '50000.00', currency: 'NGN', status: 'lost' } },
+    ] : hit === firstPending ? [
+      { action: 'payment_underpaid', created_at: '2026-12-17T10:02:00Z', metadata: { amount_paid: String(Math.round(hit.total_ngn * 0.8)), amount_expected: String(hit.total_ngn), currency: 'NGN' } },
+    ] : []
+    return { ok: true, data: { ...hit, payment_flags: flags } }
   }],
   [/^\/v2\/admin\/customers$/,          () => page(ADMIN_CUSTOMERS)],
   [/^\/v2\/admin\/products$/,           () => page(ADMIN_PRODUCTS)],

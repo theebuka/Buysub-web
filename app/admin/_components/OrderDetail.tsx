@@ -13,9 +13,79 @@ import { ConfirmDialog } from '@/components/admin/ConfirmDialog'
 import { TableState } from '@/components/admin/DataTable'
 import { useApi, invalidate } from '@/lib/useApi'
 import { fmtDateTime, fmtNGN } from '@/lib/format'
-import { approveOrder, confirmReject, paymentLabel, receiptHref, rejectOrder, undoReject, type AdminOrder } from '../_lib/orders'
+import { approveOrder, confirmReject, paymentLabel, receiptHref, rejectOrder, undoReject, type AdminOrder, type PaymentFlag } from '../_lib/orders'
 
 type Pending = null | 'reject' | 'confirm'
+
+// ── Payment flags ─────────────────────────────────────────────
+// Written by the API when a payment needs a person (the settle code and
+// features/bachsAlerts.ts). Admins are emailed too; this is the record.
+
+const money = (v: unknown, currency = 'NGN') => {
+  if (v === null || v === undefined || v === '') return null
+  const n = Number(v)
+  if (!Number.isFinite(n)) return null
+  return currency === 'NGN' ? fmtNGN(n) : `${currency} ${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
+}
+const koboNGN = (v: unknown) => (v === null || v === undefined || !Number.isFinite(Number(v)) ? null : fmtNGN(Number(v) / 100))
+
+const DISPUTE_REASONS: Record<string, string> = {
+  fraudulent: 'the cardholder says they didn’t make it',
+  unrecognized: 'the cardholder doesn’t recognise it',
+  product_not_received: 'the customer says they didn’t receive it',
+  product_unacceptable: 'the customer says it wasn’t as described',
+  subscription_canceled: 'the customer says they cancelled',
+  credit_not_processed: 'the customer says a refund was promised',
+  duplicate: 'the customer says they were charged twice',
+}
+
+function flagCopy(f: PaymentFlag): { text: string; done: boolean } {
+  const m = f.metadata || {}
+  const cur = String(m.currency || 'NGN')
+  const amount = money(m.amount, cur)
+  switch (f.action) {
+    case 'payment_overpaid':
+      return { done: false, text: `Paid ${koboNGN(m.excess_kobo) ?? 'more than'} over the total. Refund the difference to the customer’s wallet.` }
+    case 'payment_duplicate':
+      return { done: false, text: `Paid twice: ${koboNGN(m.paid_kobo) ?? 'a second payment'} came in after the order was already paid. Refund it.` }
+    case 'payment_underpaid': {
+      const paid = money(m.amount_paid, cur), due = money(m.amount_expected, cur)
+      return { done: false, text: `${paid && due ? `Short payment: ${paid} of ${due} received.` : 'A payment came in short.'} Ask the customer for the rest, or refund what was received in Bachs.` }
+    }
+    case 'dispute_alert':
+      return { done: false, text: `Dispute warning from the card issuer${amount ? ` for ${amount}` : ''}. Nothing has been taken back yet; refunding now usually stops it.` }
+    case 'dispute_opened': {
+      const reason = DISPUTE_REASONS[String(m.reason)] || (m.reason ? String(m.reason).replace(/_/g, ' ') : '')
+      return { done: false, text: `Payment disputed${amount ? `: ${amount}` : ''}${reason ? `, ${reason}` : ''}. ${m.response_deadline_at ? `Send evidence in Bachs by ${fmtDateTime(m.response_deadline_at)}.` : 'Send evidence in Bachs.'}` }
+    }
+    case 'dispute_lost':
+      return { done: false, text: `Dispute lost: Bachs took back ${amount ?? 'the payment'}. The order still shows as paid.` }
+    case 'dispute_won':
+      return { done: true, text: `Dispute won${amount ? ` (${amount})` : ''}. Nothing more to do.` }
+    case 'dispute_closed':
+      return { done: true, text: `Dispute closed without a ruling (${m.status || 'closed'}).` }
+    default:
+      return { done: false, text: f.action.replace(/_/g, ' ') }
+  }
+}
+
+function PaymentFlags({ flags }: { flags: PaymentFlag[] }) {
+  if (!flags.length) return null
+  return (
+    <ul className={s.panel} aria-label="Payment issues" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+      {flags.map((f, i) => {
+        const c = flagCopy(f)
+        return (
+          <li key={i} style={{ padding: 'var(--bs-space-3) var(--bs-space-4)', display: 'flex', gap: 'var(--bs-space-3)', alignItems: 'flex-start', flexWrap: 'wrap', borderTop: i ? '1px solid var(--bs-border-subtle)' : undefined }}>
+            <Icon name={c.done ? 'check' : 'alert'} size={16} style={{ color: c.done ? 'var(--bs-text-muted)' : 'var(--bs-warning)', marginTop: 2, flexShrink: 0 }} />
+            <span className={s.secondary} style={{ flex: '1 1 240px', minWidth: 0 }}>{c.text}</span>
+            <span className={s.muted} style={{ fontSize: 'var(--bs-text-xs)', whiteSpace: 'nowrap', marginTop: 2 }}>{fmtDateTime(f.created_at)}</span>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
 
 function waLink(phone: string | null | undefined, ref: string) {
   const digits = String(phone || '').replace(/\D/g, '').replace(/^0/, '234')
@@ -94,6 +164,8 @@ export function OrderDetail({ orderRef }: { orderRef: string }) {
           <span className={s.secondary}>This order was rejected and is waiting for a second confirmation. Undo puts it back to Needs approval; confirming cancels it.</span>
         </div>
       )}
+
+      <PaymentFlags flags={o.payment_flags || []} />
 
       <div className={`${s.grid2} ${s.grid2Wide}`}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bs-space-6)', minWidth: 0 }}>
