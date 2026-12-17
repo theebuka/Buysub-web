@@ -1049,6 +1049,14 @@ const ROUTES = [
   // /v2/affiliates/click are POSTs for the same reason.
   [/^\/v2\/discount\/auto-apply$/, () => ({ ok: true, data: { discounts: [AUTO_DISCOUNT] } })],
   [/^\/v2\/admin\/stats$/,              () => ({ ok: true, data: ADMIN_STATS })],
+  [/^\/v2\/admin\/bachs\/balance$/,      () => ({ ok: true, data: {
+    configured: true, environment: 'sandbox', fetched_at: new Date().toISOString(),
+    balances: [
+      { currency: 'NGN', available: 458700, pending: 75130, reserve: 0 },
+      { currency: 'USD', available: 0, pending: 0, reserve: 0 },
+    ],
+    next_payout: { currency: 'NGN', at: '2026-12-21T09:00:00.000Z', interval: 'weekly' },
+  } })],
   // Admin reads a wider row than the customer dashboard: OrdersTab renders
   // customer_name / customer_email alongside the fields /v2/me/orders returns.
   // Serving the customer shape here would render every row's identity as an
