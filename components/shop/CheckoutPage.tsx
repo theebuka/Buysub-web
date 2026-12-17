@@ -12,7 +12,7 @@ import { toast } from 'sonner'
 import { Button, ButtonLink, Card, EmptyState, Field, Icon, Input, PageHeader, Switch, WhatsAppGlyph } from '@/components/ui'
 import { useCart, cartCount, clearCart } from '@/lib/cart'
 import { useCurrency } from '@/lib/currency'
-import { usePromo, computeTotals, validateDetails, startPaystackCheckout, startWhatsAppOrder, clearManualPromo, type CustomerDetails } from '@/lib/checkout'
+import { usePromo, computeTotals, validateDetails, startPaystackCheckout, startWhatsAppOrder, clearManualPromo, walletToApply, BACHS_MIN_NGN, type CustomerDetails } from '@/lib/checkout'
 import { loadWallet, useSession } from '@/lib/useSession'
 import { useSiteStatus } from '@/lib/siteStatus'
 import { useReferral } from '@/lib/useReferral'
@@ -81,8 +81,11 @@ export default function CheckoutPage() {
   const balance = session.walletNGN ?? 0
   const sameEmail = !!session.user && c.email.trim().toLowerCase() === session.user.email.toLowerCase()
   const walletAvailable = status.services.wallet_pay && session.status === 'signed_in' && balance > 0
-  const walletApplied = walletAvailable && useWallet && sameEmail ? balance : 0
   const totalNGN = rate > 0 ? t.total / rate : t.total
+  const walletOn = walletAvailable && useWallet && sameEmail
+  const walletApplied = walletOn ? walletToApply(balance, totalNGN, status.pay_provider) : 0
+  // Bachs takes at least ₦100 by card, so the wallet can't take everything.
+  const walletKept = walletOn && balance < totalNGN ? balance - walletApplied : 0
   const coveredByWallet = walletApplied > 0 && walletApplied >= totalNGN
   const toPay = Math.max(0, t.total - walletApplied * rate)
   const canPay = coveredByWallet || status.services.paystack
@@ -92,7 +95,7 @@ export default function CheckoutPage() {
     const v = validateDetails(c); setError(v); if (v) return
     setBusy('paystack')
     try {
-      const r = await startPaystackCheckout(args, walletApplied > 0)
+      const r = await startPaystackCheckout(args, walletOn)
       if (r.error) { toast.error(r.error); return }
       if (r.paidRef) {
         clearCart()
@@ -160,6 +163,13 @@ export default function CheckoutPage() {
                   </div>
                   <Switch label="Use wallet balance" checked={useWallet && sameEmail} disabled={!sameEmail || !!busy} onChange={setUseWallet} />
                 </div>
+              )}
+              {walletKept > 0 && (
+                <p className={s.muted} style={{ marginBottom: 'var(--bs-space-4)' }}>
+                  {walletApplied > 0
+                    ? <>Card payments start at {format(BACHS_MIN_NGN * rate, currency)}, so {format(walletKept * rate, currency)} stays in your wallet.</>
+                    : <>Card payments start at {format(BACHS_MIN_NGN * rate, currency)}, and your wallet doesn't cover this order. Top up your wallet to pay it from there.</>}
+                </p>
               )}
               {nothingOpen && (
                 <Notice tone="warn">Checkout is paused right now. Please try again shortly.</Notice>
