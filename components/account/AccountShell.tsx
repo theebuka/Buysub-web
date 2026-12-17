@@ -4,7 +4,7 @@
 // on phones. The site header stays above it (AppShell renders it).
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { useRoutePath } from '@/lib/routePath'
 import { Fragment, type ReactNode } from 'react'
 import { Icon, Skeleton, type IconName } from '@/components/ui'
 import { RequireRole, useSession } from '@/lib/useSession'
@@ -42,7 +42,7 @@ export function useUnreadCount(): number {
 }
 
 function Nav() {
-  const pathname = usePathname()
+  const pathname = useRoutePath()
   const session = useSession()
   const unreadMessages = useUnreadCount()
   const inbox = useInbox(session.status === 'signed_in')

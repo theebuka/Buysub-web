@@ -6,7 +6,7 @@
 // MaintenanceStrip tells staff it's on.
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { useRoutePath } from '@/lib/routePath'
 import type { ReactNode } from 'react'
 import { ButtonLink, EmptyState } from '@/components/ui'
 import { useSiteStatus } from '@/lib/siteStatus'
@@ -36,7 +36,7 @@ function Gate({ message, children }: { message: string; children: ReactNode }) {
 export function MaintenanceStrip() {
   const status = useSiteStatus()
   const session = useSession()
-  const pathname = usePathname() || '/'
+  const pathname = useRoutePath() || '/'
   if (!status.maintenance.enabled || session.status !== 'signed_in' || !isStaff(session.user?.role)) return null
   const onSettings = pathname.startsWith('/admin/settings')
   return (
@@ -54,7 +54,7 @@ export function MaintenanceStrip() {
 
 export default function MaintenanceGate({ children }: { children: ReactNode }) {
   const status = useSiteStatus()
-  const pathname = usePathname() || '/'
+  const pathname = useRoutePath() || '/'
   if (!status.maintenance.enabled || EXEMPT.some(p => pathname.startsWith(p))) return <>{children}</>
   return <Gate message={status.maintenance.message}>{children}</Gate>
 }

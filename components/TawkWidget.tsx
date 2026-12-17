@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect } from 'react'
-import { usePathname } from 'next/navigation'
+import { useEffect, useRef } from 'react'
+import { useRoutePath } from '@/lib/routePath'
 
 // Tawk.to live chat. Was an inline <script> in app/layout.tsx that ran
 // unconditionally on every route, so the widget mounted position:fixed over the
@@ -24,8 +24,12 @@ export function isChatRoute(pathname: string): boolean {
 }
 
 export default function TawkWidget() {
-  const pathname = usePathname()
+  const pathname = useRoutePath()
   const allowed = isChatRoute(pathname)
+  // The address can differ from the page (partner. and admin. hosts), so the
+  // late onLoad check reads the page as of now from here.
+  const allowedRef = useRef(allowed)
+  allowedRef.current = allowed
 
   useEffect(() => {
     const w = window as any
@@ -49,7 +53,7 @@ export default function TawkWidget() {
     // The script can finish loading after the visitor has moved into a
     // signed-in area; check the route again when it does.
     w.Tawk_API.onLoad = () => {
-      if (!isChatRoute(window.location.pathname)) { try { w.Tawk_API.hideWidget() } catch {} }
+      if (!allowedRef.current) { try { w.Tawk_API.hideWidget() } catch {} }
     }
     w.Tawk_LoadStart = new Date()
     w.__bsTawkLoaded = true

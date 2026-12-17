@@ -15,7 +15,7 @@
 // the account menu.
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { useRoutePath } from '@/lib/routePath'
 import { useEffect, useMemo, useState } from 'react'
 import {
   Button, ButtonLink, Drawer, DrawerBody, Icon, IconButton, Kbd, MenuItem, MenuLabel, MenuSeparator,
@@ -57,7 +57,7 @@ export function Logo({ compact = false, tone = 'tint' }: { compact?: boolean; to
 // ── Theme toggle ─────────────────────────────────────────────
 // Hidden on routes the theme can't reach yet (the shop, until Phase 2).
 function ThemeToggle() {
-  const pathname = usePathname()
+  const pathname = useRoutePath()
   const { isDark, toggle, mounted } = useTheme()
   if (!isThemeableRoute(pathname)) return null
   return (
@@ -317,7 +317,7 @@ function MobileNav({ open, onClose, session, onSearch }: {
   const { products } = useProducts({ enabled: open })
   const cats = useCategories(products)
   const { isDark, toggle, mounted } = useTheme()
-  const pathname = usePathname()
+  const pathname = useRoutePath()
   const signedIn = session.status === 'signed_in' && !!session.user
 
   return (
@@ -432,7 +432,7 @@ function isTypingTarget(el: EventTarget | null) {
 export default function SiteHeader() {
   // The partner programme page opens on a violet hero, and its header takes
   // the same violet (nav.module.css .onBrand).
-  const onBrand = usePathname() === ROUTES.partner.programme
+  const onBrand = useRoutePath() === ROUTES.partner.programme
   const session = useSession()
   const cart = useCart()
   const [mounted, setMounted] = useState(false)

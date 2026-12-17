@@ -1,7 +1,7 @@
 "use client"
 
 import { Toaster } from "sonner"
-import { usePathname } from "next/navigation"
+import { useRoutePath } from "@/lib/routePath"
 import { useTheme, isThemeableRoute } from "@/lib/theme"
 
 // sonner renders the toasts that AppShell dispatches. It was mounted directly
@@ -29,7 +29,7 @@ import { useTheme, isThemeableRoute } from "@/lib/theme"
 // app/layout.tsx and lib/theme.ts use.
 export default function ThemedToaster() {
   const { theme, mounted } = useTheme()
-  const pathname = usePathname()
+  const pathname = useRoutePath()
 
   const effective = isThemeableRoute(pathname) ? theme : "dark"
 

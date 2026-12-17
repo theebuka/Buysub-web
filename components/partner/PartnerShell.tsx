@@ -5,7 +5,7 @@
 // approved the portal shows its status instead of the sections.
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { useRoutePath } from '@/lib/routePath'
 import type { ReactNode } from 'react'
 import { ButtonLink, CopyField, Icon, Skeleton, StatusBadge, type IconName } from '@/components/ui'
 import { RequireRole, useSession } from '@/lib/useSession'
@@ -28,7 +28,7 @@ const LINKS: { href: string; label: string; icon: IconName; exact?: boolean }[] 
 const active = (p: string, href: string, exact?: boolean) => exact ? p === href : p === href || p.startsWith(href + '/')
 
 function Nav({ name, code, sections = true }: { name?: string; code?: string; sections?: boolean }) {
-  const pathname = usePathname()
+  const pathname = useRoutePath()
   const session = useSession()
   const unread = useSupportUnread(session.status === 'signed_in', 'partner')
   // Before approval every section shows the same status screen, so only

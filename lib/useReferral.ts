@@ -12,29 +12,18 @@
 
 import { useState, useEffect } from 'react'
 import { API_BASE } from '@/lib/config'
+// Shared across buysub.ng subdomains once NEXT_PUBLIC_COOKIE_DOMAIN is set.
+import { getCookie, setCookie as setSharedCookie, deleteCookie } from '@/lib/cookies'
 
 const API = API_BASE
 const COOKIE_NAME = 'bs_ref'
 const COOKIE_DAYS = 30
+const setCookie = (name: string, value: string, days: number) => setSharedCookie(name, value, days * 86400)
 
 interface AffiliateInfo {
   affiliate_id: string
   referral_code: string
   store_name: string
-}
-
-function setCookie(name: string, value: string, days: number) {
-  const expires = new Date(Date.now() + days * 86400000).toUTCString()
-  document.cookie = `${name}=${encodeURIComponent(value)};expires=${expires};path=/;SameSite=Lax`
-}
-
-function getCookie(name: string): string | null {
-  const match = document.cookie.match(new RegExp('(^|;\\s*)' + name + '=([^;]*)'))
-  return match ? decodeURIComponent(match[2]) : null
-}
-
-function deleteCookie(name: string) {
-  document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`
 }
 
 export function useReferral() {
