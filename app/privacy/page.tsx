@@ -11,7 +11,7 @@ import { CONTACT_EMAIL, WHATSAPP_NUMBER } from '@/lib/constants'
 
 // Rendered per request so an unapproved draft answers a real 404, not the
 // not-found page with a 200 (which is what a prerendered notFound() gives).
-export const runtime = 'edge'
+export const dynamic = 'force-dynamic'
 
 export const metadata = {
   title: 'Privacy policy · BuySub',

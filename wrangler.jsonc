@@ -1,0 +1,15 @@
+// The web app as a Cloudflare Worker, built by OpenNext
+// (`npm run preview` locally, `npm run deploy`). It replaced the Pages
+// project `buysub-web` (next-on-pages). NEXT_PUBLIC_* values are read at
+// build time, from .env.local locally and the build's variables in Cloudflare.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "buysub-frontend",
+  "account_id": "e6fedf8d3c96d8e4d22e27d618f60ada",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "buysub-frontend" }],
+  "observability": { "enabled": true }
+}

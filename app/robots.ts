@@ -9,11 +9,10 @@ import { ORIGINS, surfaceOfHost } from '@/lib/surface'
 // and transactional pages stay out. '/partner$' and '/partner/' block the
 // portal without blocking the /partners landing page (hosts without their
 // own partner host still serve both).
-export const runtime = 'edge'
 export const dynamic = 'force-dynamic'
 
-export default function robots(): MetadataRoute.Robots {
-  const surface = surfaceOfHost((headers().get('host') || '').split(':')[0])
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const surface = surfaceOfHost(((await headers()).get('host') || '').split(':')[0])
   if (surface === 'admin') return { rules: [{ userAgent: '*', disallow: '/' }] }
   if (surface === 'site') return { rules: [{ userAgent: '*', allow: '/' }], sitemap: `${ORIGINS.site || SITE_URL}/sitemap.xml` }
   if (surface === 'partner') {

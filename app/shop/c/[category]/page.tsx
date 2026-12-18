@@ -1,12 +1,10 @@
 import ShopPage from '@/components/shop/ShopPage'
 import { categoryLabel } from '@/lib/format'
 
-// Dynamic route: Cloudflare Pages (next-on-pages) needs the edge runtime.
-export const runtime = 'edge'
+type Params = { params: Promise<{ category: string }> }
 
-type Params = { params: { category: string } }
-
-export function generateMetadata({ params }: Params) {
+export async function generateMetadata(props: Params) {
+  const params = await props.params
   const c = decodeURIComponent(params.category).toLowerCase()
   return {
     title: `${categoryLabel(c)} subscriptions · BuySub`,
@@ -14,6 +12,7 @@ export function generateMetadata({ params }: Params) {
   }
 }
 
-export default function Page({ params }: Params) {
+export default async function Page(props: Params) {
+  const params = await props.params
   return <ShopPage initialCategory={decodeURIComponent(params.category)} />
 }

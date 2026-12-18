@@ -6,10 +6,7 @@ import { getCategoryList, isInStock, type Product } from '@/lib/constants'
 import { availablePeriods, priceFor } from '@/lib/pricing'
 import { categoryLabel } from '@/lib/format'
 
-// Dynamic route: Cloudflare Pages (next-on-pages) needs the edge runtime.
-export const runtime = 'edge'
-
-type Params = { params: { slug: string } }
+type Params = { params: Promise<{ slug: string }> }
 
 // One fetch serves both metadata and the page: React cache() de-duplicates it
 // within a request (fetch de-duplication alone doesn't hold under
@@ -37,7 +34,8 @@ const load = cache(async (slug: string): Promise<Product | null | 'missing'> => 
   }
 })
 
-export async function generateMetadata({ params }: Params) {
+export async function generateMetadata(props: Params) {
+  const params = await props.params
   const p = await load(params.slug)
   if (!p || p === 'missing') return { title: 'Shop · BuySub' }
   const title = p.seo_title || `${p.name} · BuySub`
@@ -94,7 +92,8 @@ function structuredData(p: Product) {
   return JSON.stringify([product, crumbs]).replace(/</g, '\\u003c')
 }
 
-export default async function Page({ params }: Params) {
+export default async function Page(props: Params) {
+  const params = await props.params
   const p = await load(params.slug)
   if (p === 'missing') notFound()
   return (

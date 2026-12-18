@@ -33,7 +33,7 @@ export function SearchBox({ value, onChange, placeholder = 'Search', delay = 300
   delay?: number
 }) {
   const [v, setV] = useState(value)
-  const t = useRef<ReturnType<typeof setTimeout>>()
+  const t = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => { setV(value) }, [value])
   useEffect(() => () => clearTimeout(t.current), [])
   return (

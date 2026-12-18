@@ -7,3 +7,6 @@ tsconfig.tsbuildinfo
 .vercel
 .next-dev
 .impeccable/review/
+.open-next
+.dev.vars*
+.wrangler
