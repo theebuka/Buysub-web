@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { useHref } from '@/lib/routePath'
 import { OverviewTab } from '../_components/Overview'
 import { sectionForTab } from '../_lib/sections'
 
@@ -9,9 +10,10 @@ import { sectionForTab } from '../_lib/sections'
 function TabRedirect() {
   const params = useSearchParams()
   const router = useRouter()
+  const toHref = useHref()
   const target = sectionForTab(params.get('tab'))
   useEffect(() => {
-    if (target && target.slug !== 'overview') router.replace(target.href + window.location.hash)
+    if (target && target.slug !== 'overview') router.replace(toHref(target.href) + window.location.hash)
   }, [target, router])
   if (target && target.slug !== 'overview') return null
   return <OverviewTab />

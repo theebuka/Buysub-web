@@ -19,6 +19,7 @@
 
 import { useState, useEffect } from 'react'
 import { API_BASE } from '@/lib/config'
+import { useHref } from '@/lib/routePath'
 
 const API = API_BASE
 
@@ -99,6 +100,9 @@ export function useShopAds() {
   const [sidebarAds, setSidebarAds] = useState<Ad[]>([])
   const [sponsoredCards, setSponsoredCards] = useState<Ad[]>([])
   const [loaded, setLoaded] = useState(false)
+  // An ad may link to an in-app route ("/partners"); give it this host's address.
+  const toHref = useHref()
+  const linked = (ads: Ad[] = []) => ads.map(a => ({ ...a, link: toHref(a.link || '') }))
 
   useEffect(() => {
     const fetchAll = async () => {
@@ -109,9 +113,9 @@ export function useShopAds() {
           fetch(`${API}/v2/ads?placement=shop_product_card&limit=6`).then(r => r.json()),
         ])
 
-        if (bannerRes.ok) setBannerAds(bannerRes.data || [])
-        if (sidebarRes.ok) setSidebarAds(sidebarRes.data || [])
-        if (cardRes.ok) setSponsoredCards(cardRes.data || [])
+        if (bannerRes.ok) setBannerAds(linked(bannerRes.data))
+        if (sidebarRes.ok) setSidebarAds(linked(sidebarRes.data))
+        if (cardRes.ok) setSponsoredCards(linked(cardRes.data))
 
         // Track impressions for all loaded ads
         const allIds = [

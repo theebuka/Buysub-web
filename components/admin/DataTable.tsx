@@ -7,6 +7,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
+import { useHref } from '@/lib/routePath'
 import { Button, Icon, IconButton } from '@/components/ui'
 import s from './admin.module.css'
 
@@ -126,6 +127,7 @@ export function DataTable<R>({
   card?: (row: R, sel: { checked: boolean; toggle: () => void }) => ReactNode
 }) {
   const router = useRouter()
+  const toHref = useHref()
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const keys = useMemo(() => rows.map(rowKey), [rows, rowKey])
   useEffect(() => { setSelected(prev => new Set(Array.from(prev).filter(k => keys.includes(k)))) }, [keys])
@@ -184,7 +186,7 @@ export function DataTable<R>({
                 : rows.map(r => {
                   const k = rowKey(r)
                   const href = rowHref?.(r)
-                  const click = onRowClick ? () => onRowClick(r) : href ? () => router.push(href) : undefined
+                  const click = onRowClick ? () => onRowClick(r) : href ? () => router.push(toHref(href)) : undefined
                   return (
                     <tr key={k} className={`${click ? s.rowClickable : ''} ${selected.has(k) ? s.rowSelected : ''}`}
                       onClick={click ? (e) => {

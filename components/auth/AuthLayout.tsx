@@ -4,7 +4,7 @@
 // terms line under it. No site header, so nothing on these screens points at
 // areas the visitor hasn't signed in to yet.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { useState, type ReactNode } from 'react'
 import { Icon, IconButton, Input } from '@/components/ui'
 import { EXTERNAL, ROUTES } from '@/lib/routes'

@@ -13,7 +13,7 @@
 // commission forfeited on refunds. No partner counts or earnings claims.
 // Shares the home page's display styles (home.module.css).
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { Icon, type IconName } from '@/components/ui'
 import { useSiteStatus } from '@/lib/siteStatus'
 import { useProducts } from '@/lib/useProducts'

@@ -9,7 +9,7 @@
 // (buysub-api-deploy/src/features/payouts.ts). The landing page is /partners.
 
 import { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { Button, ButtonLink, Checkbox, EmptyState, Field, Input, Modal, ModalBody, Select, Spinner } from '@/components/ui'
 import { AuthAlert, AuthLayout, PasswordInput, authStyles as s } from '@/components/auth/AuthLayout'
 import { useSiteStatus } from '@/lib/siteStatus'

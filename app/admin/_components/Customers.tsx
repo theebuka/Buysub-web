@@ -4,7 +4,7 @@
 // side panel with their details, wallet (top up / debit), a message composer
 // for credentials and notes, and a forced password reset.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Badge, Button } from '@/components/ui'

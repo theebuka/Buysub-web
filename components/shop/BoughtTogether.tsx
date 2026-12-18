@@ -6,7 +6,7 @@
 // goes in the cart at its default period; there is no bundle discount, so
 // the total is just the sum, and checkout re-prices as usual.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { Button, ProductLogo } from '@/components/ui'

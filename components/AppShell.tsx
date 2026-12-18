@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { useRootRoutePath, RoutePathProvider } from "@/lib/routePath"
+import { useRootRoutePath, useHostSurface, RoutePathProvider } from "@/lib/routePath"
 // SiteHeader / SiteFooter replaced Navbar / Footer in Phase 1b of the IA
 // refactor. They render on exactly the routes the old pair did.
 import SiteHeader from "./nav/SiteHeader"
@@ -21,6 +21,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const [banner, setBanner] = useState<any>(null)
   // The page, not the address: on partner. and admin. hosts the two differ.
   const pathname = useRootRoutePath()
+  const surface = useHostSurface()
   const isAdmin = pathname.startsWith("/admin")
   // /login and /order/verify are standalone full-height pages that carry their
   // own navigation, so the navbar and footer would double up on both. Phase 11
@@ -104,7 +105,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }, [modal, dismissModal])
 
   return (
-    <RoutePathProvider value={pathname}>
+    <RoutePathProvider value={pathname} surface={surface}>
       <MaintenanceStrip />
       {banner && !isAdmin && (
         // Phase 11 made the whole bar one <button> (it had been a

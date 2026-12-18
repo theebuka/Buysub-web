@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import s from './ui.module.css'
 import { Icon, type IconName } from './Icon'
@@ -55,9 +55,11 @@ export function ButtonLink({
 }: Common & { href: string; className?: string; external?: boolean; onClick?: () => void; 'aria-label'?: string }) {
   const cls = cx(s.btn, s[variant], s[size], full && s.full, className)
   const body = inner({ icon, iconRight, children, size })
-  if (external || /^https?:/.test(href)) {
+  if (/^https?:/.test(href)) {
     return <a href={href} className={cls} target="_blank" rel="noopener noreferrer" {...rest}>{body}</a>
   }
+  // An in-app page in a new tab still goes through Link for its address on this host.
+  if (external) return <Link href={href} className={cls} target="_blank" rel="noopener noreferrer" {...rest}>{body}</Link>
   return <Link href={href} className={cls} {...rest}>{body}</Link>
 }
 

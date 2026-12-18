@@ -1,7 +1,8 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { useHref } from '@/lib/routePath'
 import { Pagination, CommissionBadge, Table, type Column } from '@/components/ui'
 import { useApi } from '@/lib/useApi'
 import { fmtDate, fmtNGN } from '@/lib/format'
@@ -15,6 +16,7 @@ const PER_PAGE = 20
 
 export default function PartnerConversions() {
   const router = useRouter()
+  const toHref = useHref()
   const page = Math.max(1, Number(useSearchParams().get('page')) || 1)
   const { data, meta, error, loading, reload } = useApi<Commission[]>(`/v2/affiliates/me/commissions?page=${page}&limit=${PER_PAGE}`)
   const pg = meta?.pagination
@@ -46,7 +48,7 @@ export default function PartnerConversions() {
             </>
           )}
       </div>
-      {pg && <Pagination page={pg.page} pages={pg.pages} total={pg.total} size="md" onPage={p => router.push(p > 1 ? `${ROUTES.partner.conversions}?page=${p}` : ROUTES.partner.conversions)} />}
+      {pg && <Pagination page={pg.page} pages={pg.pages} total={pg.total} size="md" onPage={p => router.push(toHref(p > 1 ? `${ROUTES.partner.conversions}?page=${p}` : ROUTES.partner.conversions))} />}
       <p className={s.muted}>Order totals are what the customer paid. Commission is calculated by BuySub at your rate when the order is paid.</p>
     </>
   )

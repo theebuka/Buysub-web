@@ -4,7 +4,7 @@
 // URL. Orders awaiting manual approval can be approved or rejected inline,
 // one at a time or in bulk; everything else opens the order page.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button, StatusBadge } from '@/components/ui'

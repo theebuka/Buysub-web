@@ -2,7 +2,7 @@
 
 // Product content shared by the quick view and the full page.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { useEffect } from 'react'
 import { toast } from 'sonner'
 import { Badge, Button, Icon, ProductLogo, type IconName } from '@/components/ui'

@@ -4,7 +4,7 @@
 // the partner's store name and code at the top. Until the application is
 // approved the portal shows its status instead of the sections.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { useRoutePath } from '@/lib/routePath'
 import type { ReactNode } from 'react'
 import { ButtonLink, CopyField, Icon, Skeleton, StatusBadge, type IconName } from '@/components/ui'

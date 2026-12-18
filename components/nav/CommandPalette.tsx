@@ -10,6 +10,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { useHref } from '@/lib/routePath'
 import { createPortal } from 'react-dom'
 import { Icon, Kbd, ProductLogo, Spinner, useFocusTrap, type IconName } from '@/components/ui'
 import { useProducts } from '@/lib/useProducts'
@@ -56,6 +57,7 @@ function matches(p: Product, q: string) {
 
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter()
+  const toHref = useHref()
   const session = useSession()
   const { products, loading } = useProducts({ enabled: open })
   const [q, setQ] = useState('')
@@ -79,7 +81,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     return TAB_ORDER.filter(c => c !== 'all' && found.has(c))
   }, [products])
 
-  const go = (href: string) => { onClose(); router.push(href) }
+  const go = (href: string) => { onClose(); router.push(toHref(href)) }
   const searchAll = (term: string) => { pushRecent(term); onClose(); shop.search(term) }
 
   const items: Item[] = useMemo(() => {

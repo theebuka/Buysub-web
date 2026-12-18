@@ -4,7 +4,7 @@
 // page (the customer is told theirs is hidden); publish to bring it back.
 // Only customers with a paid order for the product can post.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { toast } from 'sonner'
 import { Badge, Button } from '@/components/ui'
 import { DataTable, Filters, SearchBox, TableState, type DTColumn } from '@/components/admin/DataTable'

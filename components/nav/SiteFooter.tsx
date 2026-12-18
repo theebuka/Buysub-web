@@ -8,7 +8,7 @@
 // /privacy-policy and /#faq). Legal and company pages still live on the Framer
 // site until the in-app landing pages exist; see EXTERNAL in lib/routes.ts.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { Icon } from '@/components/ui'
 import { Logo } from './SiteHeader'
 import { ROUTES, EXTERNAL } from '@/lib/routes'

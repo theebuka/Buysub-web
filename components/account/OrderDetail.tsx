@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { Button, ButtonLink, Icon, Skeleton, StatusBadge, WhatsAppGlyph } from '@/components/ui'
 import { useApi } from '@/lib/useApi'
 import { fmtDateTime, fmtNGN } from '@/lib/format'
