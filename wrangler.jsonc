@@ -11,5 +11,16 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "buysub-frontend" }],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Zone routes, not custom domains: the hostnames' DNS records (proxied
+  // CNAMEs to buysub-web.pages.dev, the old Pages project) stay, and the
+  // Worker answers before that origin is reached. Removing a route hands the
+  // host back to Pages.
+  "routes": [
+    { "pattern": "buysub.ng/*", "zone_name": "buysub.ng" },
+    { "pattern": "www.buysub.ng/*", "zone_name": "buysub.ng" },
+    { "pattern": "app.buysub.ng/*", "zone_name": "buysub.ng" },
+    { "pattern": "partner.buysub.ng/*", "zone_name": "buysub.ng" },
+    { "pattern": "admin.buysub.ng/*", "zone_name": "buysub.ng" }
+  ]
 }
