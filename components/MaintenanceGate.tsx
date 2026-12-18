@@ -11,9 +11,10 @@ import type { ReactNode } from 'react'
 import { ButtonLink, EmptyState } from '@/components/ui'
 import { useSiteStatus } from '@/lib/siteStatus'
 import { useSession } from '@/lib/useSession'
-import { EXTERNAL, isStaff } from '@/lib/routes'
+import { ROUTES, isStaff } from '@/lib/routes'
 
-const EXEMPT = ['/admin', '/login', '/reset-password']
+// Contact and the legal pages stay readable: the maintenance page links to contact.
+const EXEMPT = ['/admin', '/login', '/reset-password', '/contact', '/privacy', '/terms']
 
 function Gate({ message, children }: { message: string; children: ReactNode }) {
   const session = useSession()
@@ -22,7 +23,7 @@ function Gate({ message, children }: { message: string; children: ReactNode }) {
   return (
     <div style={{ maxWidth: 560, margin: '0 auto', padding: 'var(--bs-space-12) 0' }}>
       <EmptyState icon="tool" title="We’ll be back shortly"
-        action={<ButtonLink href={EXTERNAL.contact} external variant="secondary">Contact support</ButtonLink>}>
+        action={<ButtonLink href={ROUTES.contact} variant="secondary">Contact support</ButtonLink>}>
         {message || 'BuySub is down for planned maintenance. Your orders and wallet are safe. Please check back soon.'}
       </EmptyState>
     </div>

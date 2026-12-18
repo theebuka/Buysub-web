@@ -1,6 +1,7 @@
 import { ButtonLink, Card, Icon, PageHeader, WhatsAppGlyph, type IconName } from '@/components/ui'
-import { ROUTES, EXTERNAL } from '@/lib/routes'
+import { ROUTES } from '@/lib/routes'
 import { WHATSAPP_NUMBER } from '@/lib/constants'
+import { FaqList } from '@/components/home/faqs'
 import s from './help.module.css'
 
 export const metadata = {
@@ -13,8 +14,8 @@ const TOPICS: { icon: IconName; title: string; text: string; href: string; cta: 
   { icon: 'wallet', title: 'Wallet and refunds', text: 'Check your wallet balance and transaction history.', href: ROUTES.account.wallet, cta: 'Open wallet' },
   { icon: 'user', title: 'Account and sign in', text: 'Reset your password or update your name and phone number.', href: ROUTES.login, cta: 'Go to sign in' },
   { icon: 'users', title: 'Partner programme', text: 'Earn commission on every subscription you refer.', href: ROUTES.partner.programme, cta: 'Learn more' },
-  { icon: 'help', title: 'Frequently asked questions', text: 'Delivery, payment and renewal questions, answered.', href: EXTERNAL.faq, cta: 'Read the FAQs', external: true },
-  { icon: 'message', title: 'Contact form', text: 'Not urgent? Send us a message and we’ll reply by email.', href: EXTERNAL.contact, cta: 'Send a message', external: true },
+  { icon: 'help', title: 'Frequently asked questions', text: 'Delivery, payment and renewal questions, answered.', href: ROUTES.faq, cta: 'Read the FAQs' },
+  { icon: 'message', title: 'Contact us', text: 'Email us, or message us on WhatsApp. Signed in, you can also write to us from your account.', href: ROUTES.contact, cta: 'Get in touch' },
 ]
 
 export default function HelpPage() {
@@ -48,6 +49,11 @@ export default function HelpPage() {
           </Card>
         ))}
       </div>
+
+      <section id="faq" className={s.faq} aria-labelledby="faq-title">
+        <h2 id="faq-title" className={s.faqTitle}>Frequently asked questions</h2>
+        <FaqList />
+      </section>
     </div>
   )
 }

@@ -33,7 +33,7 @@ import { useTheme, isThemeableRoute } from '@/lib/theme'
 import { getCategoryList, isInStock, TAB_ORDER, PERIODS, format, type Product } from '@/lib/constants'
 import { fromPrice } from '@/lib/pricing'
 import { fmtNGN, initials, categoryLabel } from '@/lib/format'
-import { ROUTES, EXTERNAL, isStaff } from '@/lib/routes'
+import { ROUTES, isStaff } from '@/lib/routes'
 import { shop, SHOP_EVENTS } from '@/lib/shopBus'
 import { LogoFull, LogoMark } from '@/components/brand/Logo'
 import css from './nav.module.css'
@@ -369,7 +369,7 @@ function MobileNav({ open, onClose, session, onSearch }: {
         <div className={css.drawerSection}>
           <MenuLabel>Support</MenuLabel>
           <MenuItem href={ROUTES.help} icon="help" onClick={onClose}>Help centre</MenuItem>
-          <MenuItem href={EXTERNAL.contact} icon="message" external>Contact us</MenuItem>
+          <MenuItem href={ROUTES.contact} icon="message" onClick={onClose}>Contact us</MenuItem>
           {isThemeableRoute(pathname) && (
             <MenuItem icon={mounted && !isDark ? 'moon' : 'sun'} onClick={toggle}>
               {mounted && !isDark ? 'Dark theme' : 'Light theme'}

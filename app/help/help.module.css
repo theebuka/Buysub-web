@@ -10,3 +10,6 @@
 .topicIcon { width: 40px; height: 40px; border-radius: var(--bs-radius-md); display: flex; align-items: center; justify-content: center; background: rgba(var(--bs-accent-rgb), .12); color: var(--bs-accent-on-surface); }
 .topicTitle { font-size: var(--bs-text-base); font-weight: var(--bs-weight-semibold); color: var(--bs-text-primary); }
 .topicText { flex: 1; font-size: var(--bs-text-sm); color: var(--bs-text-secondary); line-height: var(--bs-leading-relaxed); }
+
+.faq { margin-top: var(--bs-space-12); scroll-margin-top: 96px; }
+.faqTitle { margin-bottom: var(--bs-space-4); font-size: var(--bs-text-xl); font-weight: var(--bs-weight-semibold); color: var(--bs-text-primary); }
