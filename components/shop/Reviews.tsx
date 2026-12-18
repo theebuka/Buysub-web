@@ -4,7 +4,7 @@
 // Stars are neutral ink, not gold: they sit next to prices and badges that
 // already carry colour, and the shop keeps colour for status and actions.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Button, Field, Skeleton, Textarea } from '@/components/ui'

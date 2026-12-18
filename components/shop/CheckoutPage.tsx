@@ -5,7 +5,7 @@
 // cart until /order/verify confirms payment; a WhatsApp order clears it once
 // the order exists, as before.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'

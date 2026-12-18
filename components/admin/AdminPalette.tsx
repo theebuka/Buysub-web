@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
+import { useHref } from '@/lib/routePath'
 import { Icon, Kbd, Spinner, useFocusTrap, type IconName } from '@/components/ui'
 import { authFetch } from '@/lib/apiAuth'
 import { fmtNGN } from '@/lib/format'
@@ -19,6 +20,7 @@ type Item = { id: string; group: string; label: string; sub?: string; icon: Icon
 
 export function AdminPalette({ open, onClose, sections }: { open: boolean; onClose: () => void; sections: PaletteSection[] }) {
   const router = useRouter()
+  const toHref = useHref()
   const [q, setQ] = useState('')
   const [active, setActive] = useState(0)
   const [hits, setHits] = useState<Item[]>([])
@@ -74,7 +76,7 @@ export function AdminPalette({ open, onClose, sections }: { open: boolean; onClo
   useEffect(() => { list.current?.querySelector<HTMLElement>(`[data-idx="${active}"]`)?.scrollIntoView({ block: 'nearest' }) }, [active])
 
   if (!open) return null
-  const go = (it: Item) => { onClose(); router.push(it.href) }
+  const go = (it: Item) => { onClose(); router.push(toHref(it.href)) }
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); setActive(a => Math.min(items.length - 1, a + 1)) }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(a => Math.max(0, a - 1)) }

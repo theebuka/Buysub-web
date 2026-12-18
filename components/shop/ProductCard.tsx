@@ -9,7 +9,7 @@
 // description. The footer is "From" over the price. Stock is a dot and a
 // word, not a pill.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import type { MouseEvent } from 'react'
 import { ProductLogo, Skeleton } from '@/components/ui'
 import { format, getCategoryList, isInStock, PERIODS, type Product } from '@/lib/constants'

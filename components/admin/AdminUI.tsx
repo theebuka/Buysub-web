@@ -1,7 +1,7 @@
 // Admin page furniture: heading, panels, KPI strip, list rows, detail lists.
 // Server-safe (no hooks); CSS in admin.module.css.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import type { CSSProperties, ReactNode } from 'react'
 import s from './admin.module.css'
 

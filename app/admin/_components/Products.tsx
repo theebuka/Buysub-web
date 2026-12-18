@@ -4,7 +4,7 @@
 // (a few hundred rows) with the filters in the URL. Editing opens a side
 // panel; visibility and stock can be changed in bulk.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'

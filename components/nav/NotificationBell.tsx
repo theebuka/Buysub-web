@@ -4,8 +4,9 @@
 // marked with a dot. Opening an item marks it read. Full list at
 // /account/notifications.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { useRouter } from 'next/navigation'
+import { useHref } from '@/lib/routePath'
 import { Icon, IconButton, Popover, Skeleton } from '@/components/ui'
 import { useInbox, markInboxRead, KIND_ICON, type InboxItem } from '@/lib/inbox'
 import { fmtRelative } from '@/lib/format'
@@ -14,10 +15,11 @@ import css from './nav.module.css'
 
 function Item({ n, close }: { n: InboxItem; close: () => void }) {
   const router = useRouter()
+  const toHref = useHref()
   const open = () => {
     close()
     if (!n.read_at) markInboxRead([n.id])
-    if (n.href) router.push(n.href)
+    if (n.href) router.push(toHref(n.href))
   }
   return (
     <button type="button" data-menu-item className={css.inboxItem} onClick={open}>

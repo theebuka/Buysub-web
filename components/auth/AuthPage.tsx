@@ -12,13 +12,14 @@
 // /signup           create a customer account
 // Partners apply at /partners; staff accounts are made by an admin.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Button, Field, Input, Select, Spinner } from '@/components/ui'
 import { API_BASE } from '@/lib/config'
 import { getSupabase } from '@/lib/session'
 import { authMessage } from '@/lib/authErrors'
 import { ROUTES, isStaff } from '@/lib/routes'
+import { addressFor, surfaceOfHost } from '@/lib/surface'
 import { AuthAlert, AuthLayout, PasswordInput, authStyles as s } from './AuthLayout'
 
 export type AuthMode = 'login' | 'signup' | 'forgot'
@@ -49,6 +50,11 @@ async function completeProfile(token: string, fields: Record<string, string | nu
   } catch { /* non-blocking */ }
 }
 
+// A role's home is a route (lib/routes.ts); this host may show it under
+// another address, or it may live on another host (lib/surface.ts). `next`
+// is already an address on this host, so it is used as it is.
+const home = (route: string) => addressFor(surfaceOfHost(window.location.hostname), route)
+
 /** Where a signed-in account belongs, by its real role. */
 async function landingFor(token: string, complete: boolean): Promise<string> {
   const next = nextPath()
@@ -60,15 +66,15 @@ async function landingFor(token: string, complete: boolean): Promise<string> {
   } catch { /* fall through to the customer area */ }
   if (!staff && complete) await completeProfile(token)
   if (next) return next
-  if (staff) return ROUTES.admin.home
+  if (staff) return home(ROUTES.admin.home)
   try {
     const partner = await fetch(`${API_BASE}/v2/partners/me`, auth)
     if (partner.ok) {
       const body = await partner.json().catch(() => null)
-      if (body?.data) return ROUTES.partner.home
+      if (body?.data) return home(ROUTES.partner.home)
     }
   } catch { /* not a partner */ }
-  return ROUTES.account.home
+  return home(ROUTES.account.home)
 }
 
 function Checking() {
@@ -164,7 +170,7 @@ export default function AuthPage({ initialMode = 'login' }: { initialMode?: Auth
     if (authErr) { setBusy(false); setError(authMessage(authErr, 'We couldn’t create your account. Please try again.')); return }
     if (data.session?.access_token) {
       await completeProfile(data.session.access_token, fields)
-      window.location.href = nextPath() || ROUTES.account.home
+      window.location.href = nextPath() || home(ROUTES.account.home)
       return
     }
     setBusy(false)

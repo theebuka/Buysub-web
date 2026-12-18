@@ -3,7 +3,7 @@
 // /admin/rejected: stage one of the two-stage rejection (contract 5). Each
 // order here can be restored (back to Needs approval) or confirmed (cancelled).
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui'

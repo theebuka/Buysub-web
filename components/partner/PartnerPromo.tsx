@@ -12,7 +12,7 @@
 // a closed notice.
 
 import { useEffect, useMemo, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { Icon } from '@/components/ui'
 import { ROUTES } from '@/lib/routes'
 import { productHref } from '@/lib/catalog'

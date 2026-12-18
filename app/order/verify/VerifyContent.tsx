@@ -17,7 +17,7 @@
 // /v2/me/orders/:ref/confirmation.
 // ================================================================
 
-import Link from 'next/link';
+import Link from '@/components/AppLink';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { verifyPayment } from '@/lib/api';

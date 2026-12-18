@@ -1,5 +1,6 @@
 import { API_BASE, SITE_URL } from '@/lib/config'
 import { getCategoryList, type Product } from '@/lib/constants'
+import { ORIGINS } from '@/lib/surface'
 
 // /sitemap.xml, built per request from the live catalog. A plain route
 // handler rather than app/sitemap.ts: under next-on-pages the metadata-route
@@ -29,7 +30,9 @@ export async function GET() {
   const urls: { loc: string; lastmod?: string; freq: string; priority: number }[] = [
     // The shop is the app's root.
     { loc: `${SITE_URL}/`, freq: 'daily', priority: 1 },
-    { loc: `${SITE_URL}/partners`, freq: 'monthly', priority: 0.5 },
+    // The programme page lives on the partner host where there is one, and a
+    // sitemap lists its own host's pages only.
+    ...(ORIGINS.partner ? [] : [{ loc: `${SITE_URL}/partners`, freq: 'monthly', priority: 0.5 }]),
     { loc: `${SITE_URL}/help`, freq: 'monthly', priority: 0.4 },
     ...[...cats].map(c => ({ loc: `${SITE_URL}/c/${encodeURIComponent(c)}`, freq: 'weekly', priority: 0.7 })),
     ...list.filter(p => p.slug).map(p => ({

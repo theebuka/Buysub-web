@@ -3,7 +3,7 @@
 // /admin/orders/[ref]: one order with its items, money, customer and the
 // actions its status allows.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button, ButtonLink, Icon, Skeleton, StatusBadge } from '@/components/ui'

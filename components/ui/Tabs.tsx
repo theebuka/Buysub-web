@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { useRef, type KeyboardEvent } from 'react'
 import s from './ui.module.css'
 

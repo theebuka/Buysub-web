@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { Fragment, type ReactNode } from 'react'
 import s from './ui.module.css'
 import { Icon } from './Icon'

@@ -7,7 +7,7 @@
 // following one, and so does a total under min_ngn. BuySub pays it and marks
 // it paid, or declines it with a reason and the money rolls forward.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { Badge, Skeleton } from '@/components/ui'
 import { useApi } from '@/lib/useApi'
 import { fmtDate, fmtNGN, fmtPayoutPeriod } from '@/lib/format'

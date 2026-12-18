@@ -5,7 +5,7 @@
 // strip over its items, the pattern Amazon and Shopify's customer accounts
 // use. Both used by the overview and their own pages.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { Button, ButtonLink, Skeleton, StatusBadge } from '@/components/ui'
 import { fmtDate, fmtNGN, categoryLabel } from '@/lib/format'
 import { endsLabel, type MyOrder, type Subscription } from '@/lib/subscriptions'

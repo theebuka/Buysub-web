@@ -5,7 +5,7 @@
 // sign-in pages pass through, so the site can be checked and switched back.
 // MaintenanceStrip tells staff it's on.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { useRoutePath } from '@/lib/routePath'
 import type { ReactNode } from 'react'
 import { ButtonLink, EmptyState } from '@/components/ui'

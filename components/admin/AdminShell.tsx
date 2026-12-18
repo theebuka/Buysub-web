@@ -4,7 +4,7 @@
 // needs-attention counts, a top bar with breadcrumbs and ⌘K search.
 // The section list and counts are passed in by app/admin/(console)/layout.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { useRoutePath } from '@/lib/routePath'
 import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { Drawer, Icon, IconButton, Kbd, type IconName } from '@/components/ui'

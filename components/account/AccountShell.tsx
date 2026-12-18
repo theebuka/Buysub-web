@@ -3,7 +3,7 @@
 // /account chrome: a quiet text sidebar on desktop, an underlined tab strip
 // on phones. The site header stays above it (AppShell renders it).
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { useRoutePath } from '@/lib/routePath'
 import { Fragment, type ReactNode } from 'react'
 import { Icon, Skeleton, type IconName } from '@/components/ui'

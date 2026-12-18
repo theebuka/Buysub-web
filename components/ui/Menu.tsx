@@ -4,7 +4,7 @@
 // Escape (focus returns to the trigger) and on choosing an item. Arrow keys
 // move between items. Used for the header's account, browse and help menus.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import s from './ui.module.css'
 import { cx } from './Button'
@@ -75,9 +75,11 @@ export function MenuItem({ href, onClick, icon, children, danger, external, trai
     </>
   )
   if (href) {
-    if (external || /^https?:/.test(href)) {
+    if (/^https?:/.test(href)) {
       return <a data-menu-item href={href} className={cls} onClick={onClick} target="_blank" rel="noopener noreferrer">{body}</a>
     }
+    // An in-app page in a new tab still goes through Link for its address on this host.
+    if (external) return <Link data-menu-item href={href} className={cls} onClick={onClick} target="_blank" rel="noopener noreferrer">{body}</Link>
     return <Link data-menu-item href={href} className={cls} onClick={onClick}>{body}</Link>
   }
   return <button data-menu-item type="button" className={cls} onClick={onClick}>{body}</button>

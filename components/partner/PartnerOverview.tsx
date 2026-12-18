@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { Icon, Skeleton, CommissionBadge } from '@/components/ui'
 import { useApi } from '@/lib/useApi'
 import { fmtDate, fmtNGN } from '@/lib/format'

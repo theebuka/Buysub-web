@@ -14,7 +14,7 @@
 // users get a notifications bell (lib/inbox.ts); messages from staff stay in
 // the account menu.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { useRoutePath } from '@/lib/routePath'
 import { useEffect, useMemo, useState } from 'react'
 import {

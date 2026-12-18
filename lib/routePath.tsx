@@ -10,10 +10,12 @@
 // chat, theme, active nav) reads useRoutePath() instead. Code that builds a
 // URL for the address bar (router.replace with filters) keeps usePathname().
 
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { usePathname, useSelectedLayoutSegments } from 'next/navigation'
+import { addressFor, surfaceOfHost, type Surface } from './surface'
 
 const RoutePath = createContext<string | null>(null)
+const SurfaceCtx = createContext<Surface | null>(null)
 
 /**
  * The page's route from app/, e.g. "/partners/apply" or "/admin/orders/BS-1".
@@ -25,9 +27,41 @@ export function useRootRoutePath(): string {
   return '/' + segs.filter(s => !s.startsWith('(') && !s.startsWith('__')).map(s => decodeURIComponent(s)).join('/')
 }
 
-/** AppShell provides the route to everything below it. */
-export function RoutePathProvider({ value, children }: { value: string; children: ReactNode }) {
-  return <RoutePath.Provider value={value}>{children}</RoutePath.Provider>
+/**
+ * The surface showing this page, from the host name. Most pages are
+ * prerendered once for every host, so the server render (and the first
+ * client render, which must match it) can't know the host and uses the app
+ * host's links. After mount the host decides, and React updates the hrefs.
+ */
+export function useHostSurface(): Surface {
+  const [surface, setSurface] = useState<Surface>('app')
+  useEffect(() => setSurface(surfaceOfHost(window.location.hostname)), [])
+  return surface
+}
+
+/** AppShell provides the route and the surface to everything below it. */
+export function RoutePathProvider({ value, surface, children }: { value: string; surface: Surface; children: ReactNode }) {
+  return (
+    <RoutePath.Provider value={value}>
+      <SurfaceCtx.Provider value={surface}>{children}</SurfaceCtx.Provider>
+    </RoutePath.Provider>
+  )
+}
+
+/** Which host this page is on: app, partner or admin. */
+export function useSurface(): Surface {
+  return useContext(SurfaceCtx) ?? 'app'
+}
+
+/**
+ * Turns a route from lib/routes.ts into the href for this host (lib/surface.ts).
+ * AppLink applies it to every link; use it for router.push and
+ * window.location with a route. Never pass it usePathname(), which is
+ * already an address.
+ */
+export function useHref(): (route: string) => string {
+  const surface = useSurface()
+  return useCallback((route: string) => addressFor(surface, route), [surface])
 }
 
 /** The page's route: from AppShell if inside it, else the root layout's segments. */

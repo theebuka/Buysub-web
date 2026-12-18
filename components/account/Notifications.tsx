@@ -2,7 +2,7 @@
 
 // /account/notifications: everything the bell shows, newest first.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { Button, Icon } from '@/components/ui'
 import { useInbox, markInboxRead, KIND_ICON, type InboxItem } from '@/lib/inbox'
 import { fmtDateTime } from '@/lib/format'

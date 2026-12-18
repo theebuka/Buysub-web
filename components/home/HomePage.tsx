@@ -12,7 +12,7 @@
 // Copy makes no promises the business hasn't made (no delivery times, no
 // guarantees). The marquee only shows services the loaded catalog sells.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ButtonLink, Icon, ProductLogo, Skeleton, type IconName } from '@/components/ui'
 import { useProducts } from '@/lib/useProducts'

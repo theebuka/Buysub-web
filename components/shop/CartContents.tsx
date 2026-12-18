@@ -3,7 +3,7 @@
 // The cart: lines, promo code and totals. Rendered by the cart drawer and by
 // /cart, and in summary form (`compact`) on /checkout.
 
-import Link from 'next/link'
+import Link from '@/components/AppLink'
 import { useEffect, useState } from 'react'
 import { Button, ButtonLink, EmptyState, Icon, IconButton, Input, ProductLogo } from '@/components/ui'
 import { useCart, cartLines, setLineQty, removeLine, MAX_LINE_QTY, reconcileCart } from '@/lib/cart'
