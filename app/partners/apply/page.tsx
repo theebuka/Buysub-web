@@ -18,7 +18,7 @@ import { authFetch } from '@/lib/apiAuth'
 import { API_BASE } from '@/lib/config'
 import { ROUTES } from '@/lib/routes'
 import { PARTNER_TERMS, PARTNER_TERMS_DATES } from '@/lib/partnerTerms'
-import { LEGAL_LIVE } from '@/lib/legal'
+import { legalLive } from '@/lib/legal'
 
 const STORAGE_KEY = 'partner_apply_draft_v5'
 // The 4-step form's draft. Its matching fields carry over once, then it's removed.
@@ -241,7 +241,7 @@ function PartnerApplyForm({ account }: { account: SessionUser | null }) {
           <Checkbox checked={form.accepted} onChange={e => set('accepted')(e.target.checked)} aria-invalid={show('accepted') ? true : undefined}
             aria-describedby={show('accepted') ? 'pa-terms-err' : undefined}
             label={<>I accept the <button type="button" className={s.inlineLink} style={{ fontSize: 'inherit', textDecoration: 'underline' }}
-              onClick={e => { e.preventDefault(); e.stopPropagation(); setTerms(true) }}>partner terms</button>{LEGAL_LIVE ? <> and the{' '}
+              onClick={e => { e.preventDefault(); e.stopPropagation(); setTerms(true) }}>partner terms</button>{legalLive('privacy') ? <> and the{' '}
               <Link href={ROUTES.privacy} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} style={{ textDecoration: 'underline' }}>privacy policy</Link></> : null}.</>} />
           {show('accepted') && <span id="pa-terms-err" className={s.hintError}>{show('accepted')}</span>}
         </div>

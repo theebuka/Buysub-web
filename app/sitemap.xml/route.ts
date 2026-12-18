@@ -28,16 +28,14 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 type Url = { loc: string; lastmod?: string; freq: string; priority: number }
 
 // The help, contact and legal pages: on the landing host once it is ours,
-// else on the app host. The legal pages only once approved.
+// else on the app host. The legal pages only once approved (lib/legal.ts).
 function sitePages(origin: string, home: boolean): Url[] {
   return [
     ...(home ? [{ loc: `${origin}/`, freq: 'weekly', priority: 1 }] : []),
     { loc: `${origin}/help`, freq: 'monthly', priority: 0.4 },
     { loc: `${origin}/contact`, freq: 'yearly', priority: 0.3 },
-    ...(LEGAL_APPROVED ? [
-      { loc: `${origin}/privacy`, freq: 'yearly', priority: 0.2 },
-      { loc: `${origin}/terms`, freq: 'yearly', priority: 0.2 },
-    ] : []),
+    ...(['refunds', 'privacy', 'terms'] as const).filter(d => LEGAL_APPROVED[d])
+      .map(d => ({ loc: `${origin}/${d}`, freq: 'yearly', priority: 0.2 })),
   ]
 }
 

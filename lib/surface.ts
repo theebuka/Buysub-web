@@ -3,7 +3,7 @@
 // ============================================================
 // One deployment answers on four hosts (middleware.ts):
 //
-//   buysub.ng           the landing page, help, contact, privacy, terms
+//   buysub.ng           the landing page, help, contact, privacy, terms, refunds
 //   app.buysub.ng       the shop and the customer account
 //   partner.buysub.ng   /partners at /, /partners/apply at /apply, /partner/* at /dashboard/*
 //   admin.buysub.ng     /admin/* at /*
@@ -24,7 +24,7 @@ export const SHARED = ['/login', '/signup', '/reset-password', '/order/verify']
 export const under = (path: string, base: string) => path === base || path.startsWith(base + '/')
 
 /** Pages that live on the landing host once it is ours (ORIGINS.site). */
-export const SITE_PAGES = ['/help', '/privacy', '/terms', '/contact']
+export const SITE_PAGES = ['/help', '/privacy', '/terms', '/refunds', '/contact']
 
 /**
  * The surface a host serves, by its first label, so partner.localhost works

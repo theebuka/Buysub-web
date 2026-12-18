@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import Link from '@/components/AppLink'
-import { LEGAL_APPROVED, LEGAL_LIVE } from '@/lib/legal'
+import { LEGAL_APPROVED, legalLive } from '@/lib/legal'
 import LegalPage, { type Section } from '@/components/legal/LegalPage'
 import { ROUTES } from '@/lib/routes'
 import { CONTACT_EMAIL, WHATSAPP_NUMBER } from '@/lib/constants'
@@ -133,6 +133,6 @@ const SECTIONS: Section[] = [
 ]
 
 export default function PrivacyPage() {
-  if (!LEGAL_LIVE) notFound()
-  return <LegalPage draft={!LEGAL_APPROVED} title="Privacy policy" updated="18 December 2026" sections={SECTIONS} />
+  if (!legalLive('privacy')) notFound()
+  return <LegalPage draft={!LEGAL_APPROVED.privacy} title="Privacy policy" updated="18 December 2026" sections={SECTIONS} />
 }

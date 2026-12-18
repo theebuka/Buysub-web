@@ -21,6 +21,7 @@ export const ROUTES = {
   contact: '/contact',
   privacy: '/privacy',
   terms: '/terms',
+  refunds: '/refunds',
 
   login: '/login',
   /** Sign in, then land on `next` (same-origin path). One sign-in for every role. */

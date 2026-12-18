@@ -14,7 +14,7 @@ import { useSession } from '@/lib/useSession'
 import { ROUTES, isStaff } from '@/lib/routes'
 
 // Contact and the legal pages stay readable: the maintenance page links to contact.
-const EXEMPT = ['/admin', '/login', '/reset-password', '/contact', '/privacy', '/terms']
+const EXEMPT = ['/admin', '/login', '/reset-password', '/contact', '/privacy', '/terms', '/refunds']
 
 function Gate({ message, children }: { message: string; children: ReactNode }) {
   const session = useSession()

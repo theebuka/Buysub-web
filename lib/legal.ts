@@ -1,13 +1,21 @@
-// The privacy policy and terms (app/privacy, app/terms) are drafts until
-// someone with the authority to approve them has read them. Until then
-// production answers 404 for both and links to them stay hidden.
+// The legal pages (app/privacy, app/terms, app/refunds) go live one by one,
+// once someone with the authority to approve each has read it. Until then
+// production answers 404 for that page and links to it stay hidden;
+// development, and previews with NEXT_PUBLIC_LEGAL_PREVIEW=1 (set for the
+// Preview environment only), show it with a draft note.
 //
-// To publish: set LEGAL_APPROVED to true, and put the approval date in each
-// page's "Last updated". To review on a Pages preview first, set
-// NEXT_PUBLIC_LEGAL_PREVIEW=1 for the Preview environment only.
+// To publish one: set it to true here and put the approval date in the
+// page's "Last updated". Privacy and terms approved 18 December 2026.
 
-export const LEGAL_APPROVED = false
+export const LEGAL_APPROVED = {
+  privacy: true,
+  terms: true,
+  refunds: false,
+} as const
 
-/** Whether /privacy and /terms are shown on this build. */
-export const LEGAL_LIVE =
-  LEGAL_APPROVED || process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_LEGAL_PREVIEW === '1'
+export type LegalDoc = keyof typeof LEGAL_APPROVED
+
+const PREVIEW = process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_LEGAL_PREVIEW === '1'
+
+/** Whether this page is shown on this build. */
+export const legalLive = (doc: LegalDoc) => LEGAL_APPROVED[doc] || PREVIEW
