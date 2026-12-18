@@ -12,7 +12,7 @@ import { CONTACT_EMAIL, WHATSAPP_NUMBER } from '@/lib/constants'
 // with terms section 9 and the partner terms' clause on refunded orders.
 
 // Rendered per request so an unapproved draft answers a real 404.
-export const runtime = 'edge'
+export const dynamic = 'force-dynamic'
 
 export const metadata = {
   title: 'Refund policy · BuySub',

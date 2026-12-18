@@ -116,7 +116,7 @@ type Priced = { p: Product; price: number; period: string }
 // How it works: three steps, each over a small piece of the real UI it describes.
 // Motion helpers for the how-it-works visuals: run only while on screen,
 // and not at all for visitors who ask for reduced motion.
-function useOnScreen<T extends Element>(ref: React.RefObject<T>): boolean {
+function useOnScreen<T extends Element>(ref: React.RefObject<T | null>): boolean {
   const [on, setOn] = useState(false)
   useEffect(() => {
     const el = ref.current

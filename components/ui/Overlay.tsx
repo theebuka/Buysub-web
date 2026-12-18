@@ -24,7 +24,7 @@ function unlockScroll() {
 // a dialog opened from a panel closes the dialog and leaves the panel open.
 const traps: symbol[] = []
 
-export function useFocusTrap(open: boolean, ref: RefObject<HTMLElement>, onClose: () => void, initialFocus?: RefObject<HTMLElement>) {
+export function useFocusTrap(open: boolean, ref: RefObject<HTMLElement | null>, onClose: () => void, initialFocus?: RefObject<HTMLElement | null>) {
   const closeRef = useRef(onClose)
   closeRef.current = onClose
 
@@ -69,7 +69,7 @@ export function Modal({ open, onClose, title, wide, children, initialFocus, hide
   title?: string
   wide?: boolean
   children: ReactNode
-  initialFocus?: RefObject<HTMLElement>
+  initialFocus?: RefObject<HTMLElement | null>
   /** For layouts that draw their own header; pass labelledBy or title for a name. */
   hideHeader?: boolean
   labelledBy?: string

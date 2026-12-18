@@ -1,6 +1,6 @@
-# Cloudflare Pages response headers for every route.
-# No Content-Security-Policy yet: the app relies on inline styles and an
-# inline theme script, so a policy needs its own pass.
+# Response headers for static files, which the Worker's asset layer serves
+# without running Next. Rendered pages get the same set from next.config.js
+# headers(): keep the two in step.
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN

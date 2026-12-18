@@ -8,7 +8,6 @@ import { LEGAL_APPROVED } from '@/lib/legal'
 // handler rather than app/sitemap.ts: under next-on-pages the metadata-route
 // version never got its catalog fetch back and listed only the static pages.
 // If the API is slow or down, the static pages still list.
-export const runtime = 'edge'
 export const dynamic = 'force-dynamic'
 
 async function products(): Promise<Product[]> {
@@ -47,7 +46,7 @@ const xml = (urls: Url[]) => new Response(
 )
 
 export async function GET() {
-  const host = (headers().get('host') || '').split(':')[0]
+  const host = ((await headers()).get('host') || '').split(':')[0]
   if (ORIGINS.site && surfaceOfHost(host) === 'site') return xml(sitePages(ORIGINS.site, true))
   const list = await products()
   const cats = new Set<string>()
