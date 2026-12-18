@@ -7,7 +7,7 @@
 //   partner.*  the partner programme: / → /partners, /apply, /dashboard/*
 //   admin.*    the console: /x → /admin/x
 //   buysub.ng  the landing page at / (app/page.tsx), /help, /contact,
-//              /privacy, /terms. www.* goes to the bare domain. The rest goes
+//              /privacy, /terms, /refunds. www.* goes to the bare domain. The rest goes
 //              where it lives now, including Framer's old addresses
 //              (/shop?ref= to the shop, /partners, /privacy-policy, /blog).
 //   anything else (app.buysub.ng, previews, localhost)   the shop at /:
@@ -29,7 +29,7 @@ import { SHARED, SITE_PAGES, under, placeOf, surfaceOfHost, ORIGINS, type Surfac
 // (RESERVED_PRODUCT_SLUGS in buysub-api-deploy): keep the two in step.
 const ROUTES = new Set([
   'account', 'admin', 'c', 'cart', 'checkout', 'dashboard', 'help', 'login', 'order', 'partner',
-  'partners', 'reset-password', 'saved', 'shop', 'signup', 'privacy', 'contact', 'terms',
+  'partners', 'reset-password', 'saved', 'shop', 'signup', 'privacy', 'contact', 'terms', 'refunds',
 ])
 
 // Addresses on the partner host → page routes. Null: not a partner page.

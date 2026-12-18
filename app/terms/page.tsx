@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import Link from '@/components/AppLink'
-import { LEGAL_APPROVED, LEGAL_LIVE } from '@/lib/legal'
+import { LEGAL_APPROVED, legalLive } from '@/lib/legal'
 import LegalPage, { type Section } from '@/components/legal/LegalPage'
 import { ROUTES } from '@/lib/routes'
 import { CONTACT_EMAIL, WHATSAPP_NUMBER } from '@/lib/constants'
@@ -90,7 +90,7 @@ const SECTIONS: Section[] = [
     id: 'problems', title: '9. If something goes wrong',
     body: [
       <>If your subscription isn’t delivered, or stops working during the time you paid for through no fault of yours, <Link href={ROUTES.account.orders}>open the order in your account</Link> and choose Get help, or message us on <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>. We’ll fix it, replace it, or refund the time you haven’t had.</>,
-      'Refunds go to your BuySub wallet, where you can spend them on your next order. Nothing in these terms takes away rights you have under the Federal Competition and Consumer Protection Act.',
+      <>Refunds go to your BuySub wallet, where you can spend them on your next order.{legalLive('refunds') ? <> Our <Link href={ROUTES.refunds}>refund policy</Link> sets out when and how much.</> : null} Nothing in these terms takes away rights you have under the Federal Competition and Consumer Protection Act.</>,
     ],
   },
   {
@@ -129,9 +129,9 @@ const SECTIONS: Section[] = [
 ]
 
 export default function TermsPage() {
-  if (!LEGAL_LIVE) notFound()
+  if (!legalLive('terms')) notFound()
   return (
-    <LegalPage draft={!LEGAL_APPROVED} title="Terms" updated="18 December 2026" sections={SECTIONS}
+    <LegalPage draft={!LEGAL_APPROVED.terms} title="Terms" updated="18 December 2026" sections={SECTIONS}
       contents={[{ id: 'partners', title: 'Partner programme terms' }]}>
       <h2 id="partners" className={s.part}>Partner programme terms</h2>
       <p className={s.updated}>{PARTNER_TERMS_DATES}</p>

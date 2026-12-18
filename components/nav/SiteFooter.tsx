@@ -10,7 +10,7 @@ import Link from '@/components/AppLink'
 import { Icon } from '@/components/ui'
 import { Logo } from './SiteHeader'
 import { ROUTES } from '@/lib/routes'
-import { LEGAL_LIVE } from '@/lib/legal'
+import { legalLive } from '@/lib/legal'
 import { useEffect } from 'react'
 import { useSession, loadPartner } from '@/lib/useSession'
 import { useSiteStatus } from '@/lib/siteStatus'
@@ -59,10 +59,9 @@ const columns = (auth: Auth, partner: boolean): { title: string; links: L[] }[] 
       { label: 'Help centre', href: ROUTES.help },
       { label: 'FAQs', href: ROUTES.faq },
       { label: 'Contact us', href: ROUTES.contact },
-      ...(LEGAL_LIVE ? [
-        { label: 'Privacy policy', href: ROUTES.privacy },
-        { label: 'Terms', href: ROUTES.terms },
-      ] : []),
+      ...(legalLive('refunds') ? [{ label: 'Refund policy', href: ROUTES.refunds }] : []),
+      ...(legalLive('privacy') ? [{ label: 'Privacy policy', href: ROUTES.privacy }] : []),
+      ...(legalLive('terms') ? [{ label: 'Terms', href: ROUTES.terms }] : []),
     ],
   },
 ]
