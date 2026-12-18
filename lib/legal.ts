@@ -5,12 +5,12 @@
 // Preview environment only), show it with a draft note.
 //
 // To publish one: set it to true here and put the approval date in the
-// page's "Last updated". Privacy and terms approved 18 December 2026.
+// page's "Last updated". Privacy, terms and refunds approved 18 December 2026.
 
 export const LEGAL_APPROVED = {
   privacy: true,
   terms: true,
-  refunds: false,
+  refunds: true,
 } as const
 
 export type LegalDoc = keyof typeof LEGAL_APPROVED

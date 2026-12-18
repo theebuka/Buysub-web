@@ -56,7 +56,7 @@ const SECTIONS: Section[] = [
     id: 'how', title: '4. How you get your money back',
     body: [
       'Refunds are made to your BuySub wallet, not to your card or bank account. You’ll get a notification when the money is in, and you can see it in your wallet’s history. Your wallet balance can pay for all or part of any order.',
-      'We aim to refund within two working days of agreeing the refund with you.',
+      'Once we approve a refund, it reaches your wallet within three days.',
     ],
   },
   {
