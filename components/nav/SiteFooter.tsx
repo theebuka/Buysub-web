@@ -3,15 +3,14 @@
 // ============================================================
 // BUYSUB — Site footer
 // ============================================================
-// Replaces components/Footer.tsx, whose three links all pointed at buysub.ng
-// paths: /privacy and /faqs return 404 there (the real pages are
-// /privacy-policy and /#faq). Legal and company pages still live on the Framer
-// site until the in-app landing pages exist; see EXTERNAL in lib/routes.ts.
+// Help, contact and the legal pages are in-app routes; once buysub.ng is
+// served from here they live on it (lib/surface.ts).
 
 import Link from '@/components/AppLink'
 import { Icon } from '@/components/ui'
 import { Logo } from './SiteHeader'
-import { ROUTES, EXTERNAL } from '@/lib/routes'
+import { ROUTES } from '@/lib/routes'
+import { LEGAL_LIVE } from '@/lib/legal'
 import { useEffect } from 'react'
 import { useSession, loadPartner } from '@/lib/useSession'
 import { useSiteStatus } from '@/lib/siteStatus'
@@ -58,9 +57,12 @@ const columns = (auth: Auth, partner: boolean): { title: string; links: L[] }[] 
     title: 'Support',
     links: [
       { label: 'Help centre', href: ROUTES.help },
-      { label: 'FAQs', href: EXTERNAL.faq, external: true },
-      { label: 'Contact us', href: EXTERNAL.contact, external: true },
-      { label: 'Privacy policy', href: EXTERNAL.privacy, external: true },
+      { label: 'FAQs', href: ROUTES.faq },
+      { label: 'Contact us', href: ROUTES.contact },
+      ...(LEGAL_LIVE ? [
+        { label: 'Privacy policy', href: ROUTES.privacy },
+        { label: 'Terms', href: ROUTES.terms },
+      ] : []),
     ],
   },
 ]

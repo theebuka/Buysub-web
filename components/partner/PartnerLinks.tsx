@@ -15,11 +15,12 @@ import { categoryLabel, fmtNGN } from '@/lib/format'
 import c from './share.module.css'
 import { PageHead } from '@/components/account/AccountShell'
 import { usePartner, referralLink } from './usePartner'
+import { ORIGINS } from '@/lib/surface'
 import s from '@/components/account/account.module.css'
 
-// The home page is the shop now (app.buysub.ng's root). A link to the
-// landing page comes back when buysub.ng serves it (domain plan, step 4).
-type Kind = 'shop' | 'category' | 'product'
+// The shop is app.buysub.ng's root. "The home page" is the landing page on
+// buysub.ng, offered once buysub.ng is served from here (ORIGINS.site).
+type Kind = 'home' | 'shop' | 'category' | 'product'
 
 // A product as it looks in the shop, with the partner's link and what one
 // sale of its cheapest plan would earn them.
@@ -100,7 +101,9 @@ export default function PartnerLinks() {
     kind === 'category' && category ? categoryHref(category)
     : kind === 'product' && product ? productHref({ slug: product })
     : '/'
-  const url = referralLink(code, path)
+  const url = kind === 'home' && ORIGINS.site
+    ? `${ORIGINS.site}/?ref=${encodeURIComponent(code)}`
+    : referralLink(code, path)
   const label = kind === 'product' ? products.find(p => p.slug === product)?.name : kind === 'category' && category ? `${categoryLabel(category)} on BuySub` : 'BuySub'
   const wa = `https://wa.me/?text=${encodeURIComponent(`${label ? `${label}: ` : ''}${url}`)}`
 
@@ -112,6 +115,7 @@ export default function PartnerLinks() {
           <Field label="Link to">
             {p => (
               <Select {...p} value={kind} onChange={e => setKind(e.target.value as Kind)}>
+                {ORIGINS.site && <option value="home">The home page</option>}
                 <option value="shop">The shop</option>
                 <option value="category">A category</option>
                 <option value="product">A product</option>

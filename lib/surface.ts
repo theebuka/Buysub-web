@@ -1,8 +1,9 @@
 // ============================================================
 // BUYSUB — Which host serves a page, and its address there
 // ============================================================
-// One deployment answers on three hosts (middleware.ts):
+// One deployment answers on four hosts (middleware.ts):
 //
+//   buysub.ng           the landing page, help, contact, privacy, terms
 //   app.buysub.ng       the shop and the customer account
 //   partner.buysub.ng   /partners at /, /partners/apply at /apply, /partner/* at /dashboard/*
 //   admin.buysub.ng     /admin/* at /*
@@ -15,22 +16,34 @@
 
 import { SITE_URL } from './config'
 
-export type Surface = 'app' | 'partner' | 'admin'
+export type Surface = 'site' | 'app' | 'partner' | 'admin'
 
 /** Pages every host serves as they are: sign-in and the payment return. */
 export const SHARED = ['/login', '/signup', '/reset-password', '/order/verify']
 
 export const under = (path: string, base: string) => path === base || path.startsWith(base + '/')
 
-/** The surface a host serves, by its first label, so partner.localhost works in development. */
+/** Pages that live on the landing host once it is ours (ORIGINS.site). */
+export const SITE_PAGES = ['/help', '/privacy', '/terms', '/contact']
+
+/**
+ * The surface a host serves, by its first label, so partner.localhost works
+ * in development. The landing host is www.* or a bare domain (buysub.ng,
+ * www.localhost); app.*, previews and plain localhost are the app.
+ */
 export function surfaceOfHost(hostname: string): Surface {
-  const label = hostname.split('.')[0].toLowerCase()
-  return label === 'partner' || label === 'admin' ? label : 'app'
+  const parts = hostname.toLowerCase().split('.')
+  const label = parts[0]
+  if (label === 'partner' || label === 'admin') return label
+  if (label === 'www') return 'site'
+  if (label !== 'app' && parts.length === 2 && !/^\d+$/.test(parts[1])) return 'site'
+  return 'app'
 }
 
 /** A page's surface and its address there, from its route. Shared pages: null. */
 export function placeOf(route: string): { surface: Surface; address: string } | null {
   if (SHARED.some(b => under(route, b))) return null
+  if (SITE_PAGES.some(b => under(route, b))) return { surface: 'site', address: route }
   if (under(route, '/admin')) return { surface: 'admin', address: route.slice('/admin'.length) || '/' }
   if (route === '/partners') return { surface: 'partner', address: '/' }
   if (under(route, '/partners/apply')) return { surface: 'partner', address: route.slice('/partners'.length) }
@@ -51,7 +64,13 @@ function sibling(label: string): string | null {
   } catch { return null }
 }
 
+// The landing host only counts once buysub.ng is served from here, which
+// NEXT_PUBLIC_LANDING_URL says (set it in Pages when the DNS moves off
+// Framer). Until then the help, contact and legal pages stay on the app host.
+const LANDING = (process.env.NEXT_PUBLIC_LANDING_URL || '').replace(/\/+$/, '') || null
+
 export const ORIGINS: Record<Surface, string | null> = {
+  site: LANDING,
   app: SITE_URL,
   partner: sibling('partner'),
   admin: sibling('admin'),
@@ -80,12 +99,15 @@ export function addressFor(from: Surface, href: string): string {
   const place = placeOf(route)
   if (place) return on(from, place.surface, place.address + rest, href)
 
+  // Sign-in and the like aren't served on the landing host: they're the app's.
+  const home: Surface = from === 'site' ? 'app' : from
   const url = new URL(href, 'http://x')
   const next = url.searchParams.get('next')
-  if (!next || !next.startsWith('/') || next.startsWith('//')) return href
+  if (!next || !next.startsWith('/') || next.startsWith('//')) return on(from, home, href, href)
   const [nextRoute, nextRest] = split(next)
   const target = placeOf(nextRoute)
-  if (!target) return href
+  if (!target) return on(from, home, href, href)
+  if (target.surface === 'site') return on(from, home, href, href)
   url.searchParams.set('next', target.address + nextRest)
   return on(from, target.surface, url.pathname + url.search + url.hash, href)
 }

@@ -55,6 +55,7 @@ export function ButtonLink({
 }: Common & { href: string; className?: string; external?: boolean; onClick?: () => void; 'aria-label'?: string }) {
   const cls = cx(s.btn, s[variant], s[size], full && s.full, className)
   const body = inner({ icon, iconRight, children, size })
+  if (/^(mailto|tel):/.test(href)) return <a href={href} className={cls} {...rest}>{body}</a>
   if (/^https?:/.test(href)) {
     return <a href={href} className={cls} target="_blank" rel="noopener noreferrer" {...rest}>{body}</a>
   }

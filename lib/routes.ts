@@ -17,6 +17,10 @@ export const ROUTES = {
   cart: '/cart',
   checkout: '/checkout',
   help: '/help',
+  faq: '/help#faq',
+  contact: '/contact',
+  privacy: '/privacy',
+  terms: '/terms',
 
   login: '/login',
   /** Sign in, then land on `next` (same-origin path). One sign-in for every role. */
@@ -51,14 +55,6 @@ export const ROUTES = {
     home: '/admin',
     support: '/admin/support',
   },
-} as const
-
-/** Pages on the Framer site (buysub.ng). In-app replacements come later. */
-export const EXTERNAL = {
-  site: 'https://buysub.ng',
-  privacy: 'https://buysub.ng/privacy-policy',
-  contact: 'https://buysub.ng/contact',
-  faq: 'https://buysub.ng/#faq',
 } as const
 
 export const STAFF_ROLES = ['admin', 'super_admin', 'support_agent'] as const

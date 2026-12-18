@@ -7,6 +7,7 @@ export const LOGO_DEV_TOKEN = 'pk_S77F38yQR6WQWErhPEEp1w';
 
 // ── WhatsApp ──
 export const WHATSAPP_NUMBER = '2348107872916';
+export const CONTACT_EMAIL = 'hello@buysub.ng';
 
 // ── Periods ──
 export const PERIODS: Record<string, { months: number; field: string; label: string; name: string }> = {

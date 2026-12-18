@@ -7,7 +7,8 @@
 import Link from '@/components/AppLink'
 import { useState, type ReactNode } from 'react'
 import { Icon, IconButton, Input } from '@/components/ui'
-import { EXTERNAL, ROUTES } from '@/lib/routes'
+import { ROUTES } from '@/lib/routes'
+import { LEGAL_LIVE } from '@/lib/legal'
 import { LogoFull } from '@/components/brand/Logo'
 import s from './auth.module.css'
 
@@ -20,9 +21,9 @@ export function AuthLayout({ children, wide, legal = true }: { children: ReactNo
       </header>
       <main className={s.center}>
         <div className={`${s.card} ${wide ? s.cardWide : ''}`}>{children}</div>
-        {legal && (
+        {legal && LEGAL_LIVE && (
           <p className={s.legal}>
-            By continuing you agree to BuySub’s <a href={EXTERNAL.site + '/terms'} target="_blank" rel="noreferrer">Terms</a> and <a href={EXTERNAL.privacy} target="_blank" rel="noreferrer">Privacy Policy</a>.
+            By continuing you agree to BuySub’s <Link href={ROUTES.terms} target="_blank" rel="noreferrer">Terms</Link> and <Link href={ROUTES.privacy} target="_blank" rel="noreferrer">Privacy Policy</Link>.
           </p>
         )}
       </main>

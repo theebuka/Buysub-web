@@ -16,7 +16,9 @@ import { useSiteStatus } from '@/lib/siteStatus'
 import { loadPartner, signOut, useSession, type SessionUser } from '@/lib/useSession'
 import { authFetch } from '@/lib/apiAuth'
 import { API_BASE } from '@/lib/config'
-import { EXTERNAL, ROUTES } from '@/lib/routes'
+import { ROUTES } from '@/lib/routes'
+import { PARTNER_TERMS, PARTNER_TERMS_DATES } from '@/lib/partnerTerms'
+import { LEGAL_LIVE } from '@/lib/legal'
 
 const STORAGE_KEY = 'partner_apply_draft_v5'
 // The 4-step form's draft. Its matching fields carry over once, then it's removed.
@@ -239,8 +241,8 @@ function PartnerApplyForm({ account }: { account: SessionUser | null }) {
           <Checkbox checked={form.accepted} onChange={e => set('accepted')(e.target.checked)} aria-invalid={show('accepted') ? true : undefined}
             aria-describedby={show('accepted') ? 'pa-terms-err' : undefined}
             label={<>I accept the <button type="button" className={s.inlineLink} style={{ fontSize: 'inherit', textDecoration: 'underline' }}
-              onClick={e => { e.preventDefault(); e.stopPropagation(); setTerms(true) }}>partner terms</button> and the{' '}
-              <a href={EXTERNAL.privacy} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} style={{ textDecoration: 'underline' }}>privacy policy</a>.</>} />
+              onClick={e => { e.preventDefault(); e.stopPropagation(); setTerms(true) }}>partner terms</button>{LEGAL_LIVE ? <> and the{' '}
+              <Link href={ROUTES.privacy} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} style={{ textDecoration: 'underline' }}>privacy policy</Link></> : null}.</>} />
           {show('accepted') && <span id="pa-terms-err" className={s.hintError}>{show('accepted')}</span>}
         </div>
         <Button type="submit" full loading={busy}>Send application</Button>
@@ -254,29 +256,12 @@ function PartnerApplyForm({ account }: { account: SessionUser | null }) {
   )
 }
 
-// From the 4-step form. Clause 2 updated 9 October 2026 for the short form:
-// CAC registration is optional, and payout details plus the AML declaration
-// are required before a payout rather than at application.
-const TERMS: [string, string][] = [
-  ['1. Introduction', 'These Terms & Conditions ("Agreement") govern your participation in the BuySub Partner Program ("Program"). By submitting a Partner Application, you agree to be bound by this Agreement in full. BuySub reserves the right to amend these terms at any time with reasonable notice to active partners.'],
-  ['2. Eligibility', 'To qualify for the Program, you must: (a) operate a legitimate retail or online business in Nigeria, such as a gadget store, whether or not it is registered with the Corporate Affairs Commission (CAC); (b) if your business is registered with the CAC, provide accurate registration details when asked; (c) not be engaged in any activity that violates Nigerian law or BuySub\'s policies; and (d) receive formal approval from BuySub following review of your application. Before receiving any payout, you must provide valid payout details and confirm the anti-money-laundering declaration in clause 8.'],
-  ['3. Partner Obligations', 'As a Partner, you agree to: (a) accurately represent BuySub products and services to customers; (b) not misrepresent pricing, availability, or features; (c) refrain from spam or deceptive marketing; (d) promptly notify BuySub of complaints; (e) comply with all applicable Nigerian consumer protection and data privacy laws; and (f) keep your account credentials confidential.'],
-  ['4. Commission & Payouts', 'Partners earn a commission on qualifying sales. Commission rates are communicated at onboarding and may be revised with 30 days\' notice. Payouts are processed on the elected schedule. BuySub reserves the right to withhold payment pending fraud investigation. Commissions are forfeited on reversed or refunded orders.'],
-  ['5. Prohibited Activities', 'Partners must not: (a) sell or transfer subscription credentials; (b) facilitate unauthorized account sharing; (c) offer unauthorized discounts; (d) engage in money laundering; or (e) disparage BuySub in any public forum.'],
-  ['6. Intellectual Property', 'BuySub grants a limited, non-exclusive, revocable licence to use BuySub\'s name, logo, and approved materials solely for promoting the Program.'],
-  ['7. Data & Privacy', 'You agree to handle customer data in accordance with Nigeria\'s Data Protection Act 2023. Customer data obtained through the Program may not be used for any other purpose.'],
-  ['8. AML Compliance', 'Partners confirm they are not subject to any sanctions and that funds are from legitimate sources. BuySub may terminate immediately and report suspicious activity to NFIU where required by law.'],
-  ['9. Term & Termination', 'BuySub may suspend or terminate participation immediately for material breach, complaints, or fraud. You may terminate with 14 days\' notice. Outstanding commissions are paid within 30 days.'],
-  ['10. Limitation of Liability', 'BuySub\'s total liability shall not exceed commissions paid in the three months preceding the claim.'],
-  ['11. Governing Law', 'This Agreement is governed by Nigerian law. Disputes are subject to the exclusive jurisdiction of Lagos State courts.'],
-  ['12. Contact', `For questions, contact BuySub via WhatsApp at +${WHATSAPP_NUMBER} or through the contact form on the BuySub website.`],
-]
 
 function TermsContent() {
   return (
     <div style={{ display: 'grid', gap: 'var(--bs-space-4)', fontSize: 'var(--bs-text-md)', lineHeight: 'var(--bs-leading-relaxed)', color: 'var(--bs-text-secondary)' }}>
-      <p style={{ fontSize: 'var(--bs-text-xs)', color: 'var(--bs-text-muted)' }}>Effective January 2025. Last updated 9 October 2026.</p>
-      {TERMS.map(([title, body]) => (
+      <p style={{ fontSize: 'var(--bs-text-xs)', color: 'var(--bs-text-muted)' }}>{PARTNER_TERMS_DATES}</p>
+      {PARTNER_TERMS.map(([title, body]) => (
         <div key={title}>
           <h3 style={{ fontSize: 'var(--bs-text-md)', fontWeight: 'var(--bs-weight-semibold)', color: 'var(--bs-text-primary)', marginBottom: 4 }}>{title}</h3>
           <p>{body}</p>
