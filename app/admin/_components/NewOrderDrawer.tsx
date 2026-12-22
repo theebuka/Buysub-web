@@ -5,6 +5,7 @@ import { toast } from "sonner"
 import { useTheme as useThemeController } from '@/lib/theme'
 import { getAccessToken } from '@/lib/session'
 import { API_BASE } from '@/lib/config'
+import { fmtDate } from '@/lib/format'
 
 import { adminStyles as s } from '@/components/admin/AdminUI'
 import { Customer, Discount, Order, Product, T, XIcon, apiFetch, fmt, sentenceCase } from '../_lib/shared'
@@ -29,7 +30,11 @@ export type NewOrderItem = {
   unit_price_ngn: number | ''
   quantity: number
   is_overridden: boolean
+  renews_item_id: string // '' = a new plan
 }
+
+/** A running plan of the customer, from /v2/admin/orders/renewable. */
+type RunningPlan = { id: string; product_id: string; product_name: string; billing_period: string; expires_at: string; order_ref: string | null }
 
 export const BILLING_MONTHS: Record<string, number> = {
   Monthly: 1, Quarterly: 3, Biannual: 6, Annual: 12, 'One-time': 1,
@@ -49,6 +54,7 @@ export function newItemRow(): NewOrderItem {
     unit_price_ngn: '',
     quantity: 1,
     is_overridden: false,
+    renews_item_id: '',
   }
 }
 
@@ -95,6 +101,7 @@ export function ProductSearchBox({
       product_name: p.name,
       unit_price_ngn: price,
       is_overridden: false,
+      renews_item_id: '',
     })
   }
 
@@ -181,6 +188,23 @@ export function NewOrderDrawer({
   const [discountError, setDiscountError] = useState('')
   const [discountChecking, setDiscountChecking] = useState(false)
 
+  // The customer's running plans, so an item can be marked as renewing one.
+  const [plans, setPlans] = useState<RunningPlan[]>([])
+  useEffect(() => {
+    setPlans([])
+    setItems(prev => prev.some(i => i.renews_item_id) ? prev.map(i => ({ ...i, renews_item_id: '' })) : prev)
+    const email = custEmail.trim()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return
+    let stale = false
+    const t = setTimeout(async () => {
+      const r = await apiFetch('/v2/admin/orders/renewable', { method: 'POST', body: JSON.stringify({ email }) })
+      if (stale) return
+      if (r.ok) setPlans(r.data || [])
+      else toast.error('Couldn’t load this customer’s running plans. Items will be saved as new plans.')
+    }, 400)
+    return () => { stale = true; clearTimeout(t) }
+  }, [custEmail])
+
   const setItem = (key: string, patch: Partial<NewOrderItem>) =>
     setItems(prev => prev.map(i => i._key === key ? { ...i, ...patch } : i))
 
@@ -193,6 +217,7 @@ export function NewOrderDrawer({
       duration_months: BILLING_MONTHS[period] || 3,
       unit_price_ngn: price,
       is_overridden: false,
+      ...(period === 'One-time' ? { renews_item_id: '' } : {}),
     })
   }
 
@@ -280,6 +305,7 @@ export function NewOrderDrawer({
         duration_months: i.duration_months,
         unit_price_ngn:  typeof i.unit_price_ngn === 'number' ? i.unit_price_ngn : 0,
         quantity:        i.quantity,
+        ...(i.renews_item_id ? { renews_item_id: i.renews_item_id } : {}),
       })),
     }
     const r = await apiFetch('/v2/admin/orders', { method: 'POST', body: JSON.stringify(payload) })
@@ -451,6 +477,21 @@ export function NewOrderDrawer({
                       />
                     </div>
                   </div>
+
+                  {/* New plan, or a renewal of one that's running */}
+                  {item.billing_period !== 'One-time' && plans.some(p => p.product_id === item.product_id) && (
+                    <label style={{ display:'block', marginTop:10 }}>
+                      <span style={{ display:'block', fontSize:'var(--bs-text-2xs)', color:T.textMuted, marginBottom:4 }}>Starts</span>
+                      <select style={IS} value={item.renews_item_id} onChange={e => setItem(item._key, { renews_item_id: e.target.value })}>
+                        <option value="">When paid, as a new plan</option>
+                        {plans.filter(p => p.product_id === item.product_id).map(p => (
+                          <option key={p.id} value={p.id}>
+                            {`${fmtDate(p.expires_at)}, renewing ${p.order_ref || 'the current plan'} (${p.billing_period})`}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
 
                   {/* Line total */}
                   {item.product_id && (
