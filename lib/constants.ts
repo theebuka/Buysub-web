@@ -82,6 +82,8 @@ export interface CartItem {
   product: Product;
   qty: number;
   itemPeriod: string;
+  /** The order line this one renews: the new plan starts when that one ends. */
+  renews?: string;
 }
 
 export interface DiscountRecord {

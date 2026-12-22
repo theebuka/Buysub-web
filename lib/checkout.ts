@@ -82,7 +82,7 @@ export function clearPromoNotice() { if (promo.notice) setPromo({ notice: '' }) 
 // Verbatim from Marketplace: the shape /v2/orders, /v2/orders/whatsapp and
 // /v2/discount/validate all accept.
 export function orderItems(cart: Cart) {
-  return Object.values(cart).map(({ product, qty, itemPeriod }) => {
+  return Object.values(cart).map(({ product, qty, itemPeriod, renews }) => {
     const cfg = PERIODS[itemPeriod]
     return {
       product_id: product.id,
@@ -96,6 +96,7 @@ export function orderItems(cart: Cart) {
       // For /v2/discount/validate's eligible subtotal. Orders ignore it: the
       // API works the volume discount out from the product itself.
       volume_discount_ngn: volumeDiscountNGN((product as any)[cfg.field] || 0, qty, normalizeVolumeTiers(product.volume_tiers)),
+      ...(renews ? { renews_item_id: renews } : {}),
     }
   })
 }

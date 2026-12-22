@@ -60,10 +60,14 @@ async function fromLines(lines: Line[]): Promise<Cart> {
   if (!lines.length) return {}
   const byId = new Map((await fetchProducts()).map(p => [p.id, p]))
   const cart: Cart = {}
+  // Which plan a line renews isn't saved to the account; keep this browser's.
+  const here = readCart()
   for (const l of lines) {
     const p = byId.get(l.product_id)
     if (!p || !PERIODS[l.period] || priceFor(p, l.period) === null) continue
-    cart[cartKey(p.id, l.period)] = { product: p, itemPeriod: l.period, qty: Math.min(MAX_LINE_QTY, l.qty) }
+    const key = cartKey(p.id, l.period)
+    const renews = here[key]?.renews
+    cart[key] = { product: p, itemPeriod: l.period, qty: Math.min(MAX_LINE_QTY, l.qty), ...(renews ? { renews } : {}) }
   }
   return cart
 }

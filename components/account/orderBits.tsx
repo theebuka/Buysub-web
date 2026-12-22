@@ -46,10 +46,11 @@ export function paymentLabel(o: Pick<MyOrder, 'payment_method' | 'wallet_ngn'>):
 /**
  * Puts order lines back in the cart at today's price and goes to checkout.
  * Lines the shop no longer sells for that period are skipped and named.
+ * `renew`: these lines are still running, so the new ones start when they end.
  */
 export function useReorder() {
   const router = useRouter()
-  return async (items: OrderItem[]) => {
+  return async (items: OrderItem[], renew = false) => {
     const catalog = await fetchProducts()
     const byId = new Map(catalog.map(p => [p.id, p]))
     const bySlug = new Map(catalog.map(p => [p.slug, p]))
@@ -59,7 +60,7 @@ export function useReorder() {
       const p = (it.product_id && byId.get(it.product_id)) || (it.products?.slug && bySlug.get(it.products.slug))
       const period = periodKey(it.billing_period)
       if (!p || !period || priceFor(p, period) === null) { skipped.push(it.product_name); continue }
-      if (addToCart(p, period, Math.max(1, Number(it.quantity) || 1))) added++
+      if (addToCart(p, period, Math.max(1, Number(it.quantity) || 1), renew ? it.id : undefined)) added++
       else skipped.push(it.product_name)
     }
     if (skipped.length) toast.error(`${skipped.join(', ')} ${skipped.length === 1 ? 'isn’t' : 'aren’t'} available to buy right now.`)

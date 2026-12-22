@@ -3,7 +3,7 @@
 import Link from '@/components/AppLink'
 import { Button, ButtonLink, Icon, Skeleton, StatusBadge, WhatsAppGlyph } from '@/components/ui'
 import { useApi } from '@/lib/useApi'
-import { fmtDateTime, fmtNGN } from '@/lib/format'
+import { fmtDate, fmtDateTime, fmtNGN } from '@/lib/format'
 import { WHATSAPP_NUMBER } from '@/lib/constants'
 import { subscriptionsFrom, endsLabel, type MyOrder } from '@/lib/subscriptions'
 import { ROUTES } from '@/lib/routes'
@@ -113,7 +113,7 @@ export default function OrderDetail({ orderRef }: { orderRef: string }) {
                     <span className={s.rowSub}>
                       {it.billing_type === 'one_time' ? 'One-time' : it.billing_period}
                       {Number(it.quantity) > 1 ? ` × ${it.quantity}` : ''}
-                      {sub ? ` · ${endsLabel(sub)}` : ''}
+                      {sub ? ` · ${sub.upcoming ? `Starts ${fmtDate(sub.start)}` : endsLabel(sub)}` : ''}
                     </span>
                   </div>
                   <span className={s.rowAmount}>{fmtNGN(it.total_price_ngn)}</span>

@@ -84,12 +84,14 @@ export function cartCount(cart: Cart): number {
 
 export const MAX_LINE_QTY = 20 // the API's per-line limit is higher; this is a sanity cap
 
-export function addToCart(product: CartItem['product'], period: string, qty = 1): boolean {
+/** `renews`: the order line being renewed. Renewing the same one twice doesn't add a second copy. */
+export function addToCart(product: CartItem['product'], period: string, qty = 1, renews?: string): boolean {
   if (priceFor(product, period) === null) return false
   const cart = read()
   const key = cartKey(product.id, period)
+  if (renews && cart[key]?.renews === renews) return true
   const next = Math.min(MAX_LINE_QTY, (cart[key]?.qty ?? 0) + qty)
-  writeCart({ ...cart, [key]: { product, qty: next, itemPeriod: period } })
+  writeCart({ ...cart, [key]: { ...cart[key], product, qty: next, itemPeriod: period, ...(renews ? { renews } : {}) } })
   return true
 }
 
