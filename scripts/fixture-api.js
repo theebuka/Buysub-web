@@ -921,6 +921,11 @@ const supportPost = (id, sender, body) => {
 
 // Writes that the UI reads a response from. Everything else is acknowledged.
 const POST_ROUTES = [
+  // Running plans staff can renew in New order: Apple Music, for Ada only.
+  [/^\/v2\/admin\/orders\/renewable$/, b => ({ ok: true, data: b.email === 'ada.okonkwo@example.com' ? [
+    { id: 'oi-am-1', product_id: 'p-2', product_name: 'Apple Music', billing_period: 'Quarterly', expires_at: new Date(Date.now() + 6 * 86_400_000).toISOString(), order_ref: 'BS-24118' },
+    { id: 'oi-am-2', product_id: 'p-2', product_name: 'Apple Music', billing_period: 'Annual', expires_at: new Date(Date.now() + 200 * 86_400_000).toISOString(), order_ref: 'BS-2026-G6T84' },
+  ] : [] })],
   // Partner application (short form) and partner profile edits (PATCH).
   // Signed in, the form sends no owner_email/password (the account's are used).
   [/^\/v2\/partners$/, b => (!b.store_name || !b.owner_phone
