@@ -6,7 +6,7 @@ import { ProductLogo } from '@/components/ui'
 import { addToCart } from '@/lib/cart'
 import { fetchProducts } from '@/lib/useProducts'
 import { periodKey, type MyOrder, type OrderItem } from '@/lib/subscriptions'
-import { priceFor } from '@/lib/pricing'
+import { closestPeriod, priceFor } from '@/lib/pricing'
 import { PERIODS } from '@/lib/constants'
 import { defaultPeriod, isOneTime } from '@/lib/catalog'
 
@@ -48,7 +48,7 @@ export function paymentLabel(o: Pick<MyOrder, 'payment_method' | 'wallet_ngn'>):
 /**
  * Puts order lines back in the cart at today's price and goes to checkout.
  * Lines the shop no longer sells for that period are skipped and named. Monthly
- * and custom lengths, which only staff sell, go in as the shop's default period.
+ * and custom lengths, which only staff sell, go in as the closest period sold.
  * `renew`: these lines are still running, so the new ones start when they end.
  */
 export function useReorder() {
@@ -63,7 +63,7 @@ export function useReorder() {
     for (const it of items) {
       const p = (it.product_id && byId.get(it.product_id)) || (it.products?.slug && bySlug.get(it.products.slug))
       const same = periodKey(it.billing_period)
-      const period = same ?? (p ? defaultPeriod(p) : null)
+      const period = same ?? (!p ? null : isOneTime(p) ? defaultPeriod(p) : closestPeriod(p, Number(it.duration_months)))
       if (!p || !period || priceFor(p, period) === null) { skipped.push(it.product_name); continue }
       if (addToCart(p, period, Math.max(1, Number(it.quantity) || 1), renew ? it.id : undefined)) {
         added++

@@ -11,8 +11,7 @@ import { fmtDate, fmtNGN, categoryLabel } from '@/lib/format'
 import { endsLabel, periodKey, type MyOrder, type Subscription } from '@/lib/subscriptions'
 import { ROUTES } from '@/lib/routes'
 import { PERIODS } from '@/lib/constants'
-import { defaultPeriod } from '@/lib/catalog'
-import { priceFor } from '@/lib/pricing'
+import { closestPeriod, priceFor } from '@/lib/pricing'
 import { useProducts } from '@/lib/useProducts'
 import { ItemLogo, orderValue, paymentLabel, useReorder } from './orderBits'
 import s from './cards.module.css'
@@ -24,7 +23,7 @@ function useNextPlan(sub: Subscription): string | null {
   const needed = !sub.renewed && !periodKey(sub.item.billing_period)
   const { products } = useProducts({ enabled: needed })
   const p = needed && products.find(x => x.id === sub.item.product_id || (!!sub.item.products?.slug && x.slug === sub.item.products.slug))
-  const period = p ? defaultPeriod(p) : null
+  const period = p ? closestPeriod(p, Number(sub.item.duration_months)) : null
   if (!p || !period) return null
   return `${PERIODS[period].name}, ${fmtNGN(priceFor(p, period)!)}${Number(sub.item.quantity) > 1 ? ' each' : ''}`
 }

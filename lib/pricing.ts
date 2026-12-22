@@ -23,6 +23,16 @@ export function availablePeriods(product: Priced): string[] {
   return Object.keys(PERIODS).filter((p) => priceFor(product, p) !== null);
 }
 
+/**
+ * The period sold closest in length to `months`, the shorter one on a tie.
+ * What a staff-only plan (Monthly, custom) renews onto; mirrored by
+ * nextPlanText in the API's features/renewals.ts.
+ */
+export function closestPeriod(product: Priced, months: number): string | null {
+  const gap = (p: string) => Math.abs(PERIODS[p].months - months);
+  return availablePeriods(product).sort((a, b) => gap(a) - gap(b) || PERIODS[a].months - PERIODS[b].months)[0] ?? null;
+}
+
 /** The cheapest purchasable period, for "From ₦X" labels. */
 export function fromPrice(product: Priced): { period: string; price: number } | null {
   let best: { period: string; price: number } | null = null;

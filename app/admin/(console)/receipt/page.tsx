@@ -143,7 +143,7 @@ const loadProducts = async (): Promise<Product[]> => {
     name: p.name,
     category: p.category || '',
     tags: p.tags || '',
-    isOutright: p.billing_type === 'One-time',
+    isOutright: p.billing_type === 'one_time',
     whatsapp_group_url: p.whatsapp_group_url || '',
     prices: {
       Monthly: monthlyPrice(p.price_1m),
@@ -583,7 +583,7 @@ export default function ReceiptGenerator() {
             category: oi.category || '',
             tags: '',
             period: oi.billing_period || 'Annual',
-            isOutright: oi.billing_period === 'One-time',
+            isOutright: oi.billing_type === 'one_time' || oi.billing_period === 'One-time',
             qty: oi.quantity || 1,
             unitPriceNGN: oi.unit_price_ngn || 0,
             override: '',
@@ -724,7 +724,7 @@ export default function ReceiptGenerator() {
       const orderItems: LineItem[] = order.order_items.map((oi: any) => ({
         id: uid(), productId: oi.product_id || '', name: oi.product_name || '',
         category: oi.category || '', tags: '', period: oi.billing_period || 'Annual',
-        isOutright: oi.billing_period === 'One-time', qty: oi.quantity || 1,
+        isOutright: oi.billing_type === 'one_time' || oi.billing_period === 'One-time', qty: oi.quantity || 1,
         unitPriceNGN: oi.unit_price_ngn || 0, override: '', whatsapp_group_url: oi.whatsapp_group_url || '',
       }))
       setItems(orderItems)
