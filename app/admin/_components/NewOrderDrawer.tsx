@@ -8,9 +8,12 @@ import { API_BASE } from '@/lib/config'
 import { fmtDate } from '@/lib/format'
 
 import { adminStyles as s } from '@/components/admin/AdminUI'
-import { Customer, Discount, Order, Product, T, XIcon, apiFetch, fmt, sentenceCase } from '../_lib/shared'
+import { Customer, Discount, Order, Product, T, XIcon, MONTHLY_MARKUP_PCT, apiFetch, fmt, sentenceCase, staffPrice } from '../_lib/shared'
 
-export const BILLING_PERIODS = ['Monthly', 'Quarterly', 'Biannual', 'Annual', 'One-time']
+// Monthly and Custom are staff exceptions: the shop doesn't sell them. One-time
+// products have no period to choose.
+const BILLING_PERIODS = ['Monthly', 'Quarterly', 'Biannual', 'Annual', 'Custom']
+const MAX_CUSTOM_MONTHS = 60
 export const PAYMENT_METHODS_MANUAL: { label: string; value: string }[] = [
   { label: 'Bank transfer', value: 'bank_transfer' },
   { label: 'Cash',          value: 'cash' },
@@ -26,7 +29,7 @@ export type NewOrderItem = {
   product_id: string
   product_name: string
   billing_period: string
-  duration_months: number
+  custom_months: number | '' // only for Custom
   unit_price_ngn: number | ''
   quantity: number
   is_overridden: boolean
@@ -36,21 +39,13 @@ export type NewOrderItem = {
 /** A running plan of the customer, from /v2/admin/orders/renewable. */
 type RunningPlan = { id: string; product_id: string; product_name: string; billing_period: string; expires_at: string; order_ref: string | null }
 
-export const BILLING_MONTHS: Record<string, number> = {
-  Monthly: 1, Quarterly: 3, Biannual: 6, Annual: 12, 'One-time': 1,
-}
-
-export const PRICE_FIELD: Record<string, keyof Product> = {
-  Monthly: 'price_1m', Quarterly: 'price_3m', Biannual: 'price_6m', Annual: 'price_1y', 'One-time': 'price_1m',
-}
-
 export function newItemRow(): NewOrderItem {
   return {
     _key: Math.random().toString(36).slice(2),
     product_id: '',
     product_name: '',
     billing_period: 'Quarterly',
-    duration_months: 3,
+    custom_months: '',
     unit_price_ngn: '',
     quantity: 1,
     is_overridden: false,
@@ -91,15 +86,16 @@ export function ProductSearchBox({
   }, [])
 
   const selectProduct = (p: Product) => {
-    const priceField = PRICE_FIELD[value.billing_period] || 'price_3m'
-    const price = (p[priceField] as number) || 0
+    const period = p.billing_type === 'one_time' ? 'One-time'
+      : value.billing_period === 'One-time' ? 'Quarterly' : value.billing_period
     setQuery(p.name)
     setOpen(false)
     setActiveIdx(-1)
     onChange({
       product_id: p.id,
       product_name: p.name,
-      unit_price_ngn: price,
+      billing_period: period,
+      unit_price_ngn: staffPrice(p, period) ?? '',
       is_overridden: false,
       renews_item_id: '',
     })
@@ -149,7 +145,9 @@ export function ProductSearchBox({
               <div style={{ fontSize: 11, color: T.textMuted, marginTop: 2, display: 'flex', justifyContent: 'space-between' }}>
                 <span>{sentenceCase(p.category || '')}</span>
                 <span style={{ fontFamily:'ui-monospace, SFMono-Regular, Menlo, monospace' }}>
-                  {fmt((p[PRICE_FIELD['Quarterly']] as number) || 0)} /qtr
+                  {p.billing_type === 'one_time'
+                    ? (staffPrice(p, 'One-time') ? fmt(staffPrice(p, 'One-time')!) : 'No price set')
+                    : staffPrice(p, 'Quarterly') ? `${fmt(staffPrice(p, 'Quarterly')!)} /qtr` : 'No quarterly price'}
                 </span>
               </div>
             </div>
@@ -210,14 +208,10 @@ export function NewOrderDrawer({
 
   const onPeriodChange = (item: NewOrderItem, period: string) => {
     const product = allProducts.find(p => p.id === item.product_id)
-    const priceField = PRICE_FIELD[period] || 'price_3m'
-    const price = product ? ((product[priceField] as number) || 0) : 0
     setItem(item._key, {
       billing_period: period,
-      duration_months: BILLING_MONTHS[period] || 3,
-      unit_price_ngn: price,
+      unit_price_ngn: (product && staffPrice(product, period)) ?? '',
       is_overridden: false,
-      ...(period === 'One-time' ? { renews_item_id: '' } : {}),
     })
   }
 
@@ -283,6 +277,8 @@ export function NewOrderDrawer({
     if (!custEmail.trim()) e.email = 'Required'
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(custEmail)) e.email = 'Invalid email'
     if (items.some(i => !i.product_id)) e.items = 'All items must have a product selected'
+    else if (items.some(i => i.billing_period === 'Custom' && !(Number(i.custom_months) >= 1 && Number(i.custom_months) <= MAX_CUSTOM_MONTHS))) e.items = `Enter a custom length of 1 to ${MAX_CUSTOM_MONTHS} months`
+    else if (items.some(i => i.unit_price_ngn === '')) e.items = 'Every item needs a price. Enter 0 if it’s free.'
     setErrors(e)
     return Object.keys(e).length === 0
   }
@@ -302,8 +298,8 @@ export function NewOrderDrawer({
       items: items.map(i => ({
         product_id:      i.product_id,
         billing_period:  i.billing_period,
-        duration_months: i.duration_months,
-        unit_price_ngn:  typeof i.unit_price_ngn === 'number' ? i.unit_price_ngn : 0,
+        ...(i.billing_period === 'Custom' ? { duration_months: i.custom_months } : {}),
+        unit_price_ngn:  i.unit_price_ngn,
         quantity:        i.quantity,
         ...(i.renews_item_id ? { renews_item_id: i.renews_item_id } : {}),
       })),
@@ -440,20 +436,34 @@ export function NewOrderDrawer({
                   </div>
 
                   {/* Row 2: period / price / qty */}
-                  <div style={{ display:'grid', gridTemplateColumns:'1.2fr 1.4fr 0.7fr', gap:8 }}>
+                  <div style={{ display:'grid', gridTemplateColumns: item.billing_period === 'Custom' ? '1fr 1fr' : '1.2fr 1.4fr 0.7fr', gap:8 }}>
                     <div>
                       <div style={{ fontSize:'var(--bs-text-2xs)', color:T.textMuted, marginBottom:4 }}>Period</div>
                       <select
                         style={{ ...IS, height:'var(--bs-control-md)' }}
+                        aria-label="Period"
                         value={item.billing_period}
+                        disabled={item.billing_period === 'One-time'}
                         onChange={e => onPeriodChange(item, e.target.value)}
                       >
-                        {BILLING_PERIODS.map(p => <option key={p}>{p}</option>)}
+                        {(item.billing_period === 'One-time' ? ['One-time'] : BILLING_PERIODS).map(p => <option key={p}>{p}</option>)}
                       </select>
                     </div>
+                    {item.billing_period === 'Custom' && (
+                      <div>
+                        <div style={{ fontSize:'var(--bs-text-2xs)', color:T.textMuted, marginBottom:4 }}>Months</div>
+                        <input
+                          style={{ ...IS, height:'var(--bs-control-md)' }}
+                          type="number" min={1} max={MAX_CUSTOM_MONTHS} step={1} aria-label="Months"
+                          value={item.custom_months}
+                          onChange={e => setItem(item._key, { custom_months: e.target.value === '' ? '' : Math.floor(Number(e.target.value)) })}
+                          placeholder="2"
+                        />
+                      </div>
+                    )}
                     <div>
                       <div style={{ fontSize:'var(--bs-text-2xs)', color:T.textMuted, marginBottom:4 }}>
-                        Unit Price (₦){item.is_overridden && <span style={{ color:T.warning, marginLeft:4 }}>override</span>}
+                        Unit Price (₦){item.is_overridden && item.billing_period !== 'Custom' && <span style={{ color:T.warning, marginLeft:4 }}>override</span>}
                       </div>
                       <input
                         style={{ ...IS, height:'var(--bs-control-md)' }}
@@ -464,7 +474,8 @@ export function NewOrderDrawer({
                           unit_price_ngn: e.target.value === '' ? '' : Number(e.target.value),
                           is_overridden: true,
                         })}
-                        placeholder="0"
+                        aria-label="Unit price"
+                        placeholder="Enter a price"
                       />
                     </div>
                     <div>
@@ -477,6 +488,12 @@ export function NewOrderDrawer({
                       />
                     </div>
                   </div>
+
+                  {item.billing_period === 'Monthly' && !item.is_overridden && item.unit_price_ngn !== '' && (
+                    <div style={{ marginTop:8, fontSize:'var(--bs-text-2xs)', color:T.textMuted }}>
+                      Includes the {MONTHLY_MARKUP_PCT}% monthly markup.
+                    </div>
+                  )}
 
                   {/* New plan, or a renewal of one that's running */}
                   {item.billing_period !== 'One-time' && plans.some(p => p.product_id === item.product_id) && (

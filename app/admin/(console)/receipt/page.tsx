@@ -25,6 +25,7 @@ import { API_BASE } from '@/lib/config'
 import { FX } from '@/lib/constants'
 import { Button, IconButton, Select, WhatsAppGlyph } from '@/components/ui'
 import { AdminHead, Panel } from '@/components/admin/AdminUI'
+import { monthlyPrice } from '../../_lib/shared'
 import a from '@/components/admin/admin.module.css'
 import r from './receipt.module.css'
 
@@ -142,10 +143,10 @@ const loadProducts = async (): Promise<Product[]> => {
     name: p.name,
     category: p.category || '',
     tags: p.tags || '',
-    isOutright: p.billing_type === 'One-time',
+    isOutright: p.billing_type === 'one_time',
     whatsapp_group_url: p.whatsapp_group_url || '',
     prices: {
-      Monthly: Number(p.price_1m) || 0,
+      Monthly: monthlyPrice(p.price_1m),
       Quarterly: Number(p.price_3m) || 0,
       Biannual: Number(p.price_6m) || 0,
       Annual: Number(p.price_1y) || 0,
@@ -582,7 +583,7 @@ export default function ReceiptGenerator() {
             category: oi.category || '',
             tags: '',
             period: oi.billing_period || 'Annual',
-            isOutright: oi.billing_period === 'One-time',
+            isOutright: oi.billing_type === 'one_time' || oi.billing_period === 'One-time',
             qty: oi.quantity || 1,
             unitPriceNGN: oi.unit_price_ngn || 0,
             override: '',
@@ -723,7 +724,7 @@ export default function ReceiptGenerator() {
       const orderItems: LineItem[] = order.order_items.map((oi: any) => ({
         id: uid(), productId: oi.product_id || '', name: oi.product_name || '',
         category: oi.category || '', tags: '', period: oi.billing_period || 'Annual',
-        isOutright: oi.billing_period === 'One-time', qty: oi.quantity || 1,
+        isOutright: oi.billing_type === 'one_time' || oi.billing_period === 'One-time', qty: oi.quantity || 1,
         unitPriceNGN: oi.unit_price_ngn || 0, override: '', whatsapp_group_url: oi.whatsapp_group_url || '',
       }))
       setItems(orderItems)
@@ -783,7 +784,7 @@ export default function ReceiptGenerator() {
                     <div className={r.cPeriod}>
                       <Lbl className={r.mLabel}>Period</Lbl>
                       <select style={IS} value={item.period} disabled={item.isOutright} onChange={e => onPeriodChange(item.id, e.target.value)}>
-                        {item.isOutright ? <option>One-time</option> : PERIOD_NAMES.map(p => <option key={p}>{p}</option>)}
+                        {item.isOutright ? <option>One-time</option> : (PERIOD_NAMES.includes(item.period) ? PERIOD_NAMES : [item.period, ...PERIOD_NAMES]).map(p => <option key={p}>{p}</option>)}
                       </select>
                     </div>
                     <div className={r.cPrice}>
