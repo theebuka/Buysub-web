@@ -59,7 +59,7 @@ export default function Subscriptions() {
                 : <PanelEmpty title="Nothing has ended yet">Plans that run out move here, with a quick way to buy them again.</PanelEmpty>}
             </div>
           ) : <PlanGrid>{list.map(x => <PlanCard key={x.key} sub={x} />)}</PlanGrid>}
-        <p className={s.muted}>Renewing adds the same plan to your cart at today’s price. You keep the days left on your current plan. Nothing renews automatically.</p>
+        <p className={s.muted}>Renewing adds the plan to your cart at today’s price. You keep the days left on your current plan. Nothing renews automatically.</p>
       </div>
     </>
   )

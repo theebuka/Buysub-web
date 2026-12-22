@@ -104,6 +104,17 @@ const item = (product_name, billing_period, months, quantity, unit, slug, domain
   products: { slug, domain, image_url: null }, ...extra,
 })
 const ORDERS = [
+  // Staff-only lengths (Monthly, custom): renewing moves to a plan the shop sells.
+  {
+    id: 'o-staff', order_ref: 'BS-2026-STAFF', status: 'paid',
+    total_ngn: 131200, subtotal_ngn: 131200, discount_ngn: 0, wallet_ngn: 0,
+    payment_method: 'bank_transfer', currency: 'NGN', fx_rate: 1, discount_code: null,
+    created_at: new Date(Date.now() - 26 * 86_400_000).toISOString(), paid_at: new Date(Date.now() - 26 * 86_400_000).toISOString(),
+    order_items: [
+      item('Spotify Duo', 'Monthly', 1, 1, 3200, 'spotify-duo', 'spotify.com'),
+      item('Claude Pro', '4 months', 4, 1, 128000, 'claude-pro', 'claude.ai'),
+    ],
+  },
   {
     id: 'o-wallet', order_ref: 'BS-2026-G6T84', status: 'paid',
     total_ngn: 0, subtotal_ngn: 263000, discount_ngn: 49970, wallet_ngn: 213030,
@@ -560,13 +571,16 @@ const ADMIN_PRODUCTS = [
     price_3m: 14000, price_6m: 26000, price_1y: 45000, domain: 'netflix.com' },
   { id: 'p-2', name: 'Apple Music', category: 'music streaming',
     status: 'active', stock_status: 'out_of_stock', featured: false,
-    price_3m: 11500, price_6m: 21000, price_1y: 38000, domain: 'apple.com' },
+    price_1m: 3900, price_3m: 11500, price_6m: 21000, price_1y: 38000, domain: 'apple.com' },
   { id: 'p-3', name: 'Enterprise bundle, 40 seats', category: 'bundles',
     status: 'hidden', stock_status: 'in_stock', featured: false,
     price_3m: 0, price_6m: 0, price_1y: HUGE, domain: 'buysub.ng' },
   { id: 'p-4', name: 'Spotify Duo', category: 'music streaming',
     status: 'active', stock_status: 'in_stock', featured: true,
     price_3m: 7500, price_6m: 14000, price_1y: 25000, domain: 'spotify.com' },
+  { id: 'p-5', name: 'Steam gift card', category: 'gaming', billing_type: 'one_time',
+    status: 'active', stock_status: 'in_stock', featured: false,
+    price_1m: 21175, price_3m: 21175, price_6m: 21175, price_1y: 21175, domain: 'steampowered.com' },
 ]
 
 // Partner applications. PartnersTab reads legal_name / store_name / owner_* /

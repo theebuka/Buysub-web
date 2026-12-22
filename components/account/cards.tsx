@@ -8,15 +8,30 @@
 import Link from '@/components/AppLink'
 import { Button, ButtonLink, Skeleton, StatusBadge } from '@/components/ui'
 import { fmtDate, fmtNGN, categoryLabel } from '@/lib/format'
-import { endsLabel, type MyOrder, type Subscription } from '@/lib/subscriptions'
+import { endsLabel, periodKey, type MyOrder, type Subscription } from '@/lib/subscriptions'
 import { ROUTES } from '@/lib/routes'
+import { PERIODS } from '@/lib/constants'
+import { defaultPeriod } from '@/lib/catalog'
+import { priceFor } from '@/lib/pricing'
+import { useProducts } from '@/lib/useProducts'
 import { ItemLogo, orderValue, paymentLabel, useReorder } from './orderBits'
 import s from './cards.module.css'
 
 // ── Subscription ─────────────────────────────────────────────
 
+/** "Quarterly, ₦12,600": what renewing buys when the shop doesn't sell this plan's period. */
+function useNextPlan(sub: Subscription): string | null {
+  const needed = !sub.renewed && !periodKey(sub.item.billing_period)
+  const { products } = useProducts({ enabled: needed })
+  const p = needed && products.find(x => x.id === sub.item.product_id || (!!sub.item.products?.slug && x.slug === sub.item.products.slug))
+  const period = p ? defaultPeriod(p) : null
+  if (!p || !period) return null
+  return `${PERIODS[period].name}, ${fmtNGN(priceFor(p, period)!)}${Number(sub.item.quantity) > 1 ? ' each' : ''}`
+}
+
 export function PlanCard({ sub }: { sub: Subscription }) {
   const reorder = useReorder()
+  const next = useNextPlan(sub)
   const ended = sub.state === 'ended'
   const ending = sub.state === 'ending'
   const total = Math.max(1, sub.end.getTime() - sub.start.getTime())
@@ -35,8 +50,9 @@ export function PlanCard({ sub }: { sub: Subscription }) {
         </div>
       </div>
       <p className={s.planMeta}>
-        {sub.item.billing_period} plan · <Link href={ROUTES.account.order(sub.order.order_ref)} className={s.ref}>{sub.order.order_ref}</Link>
+        {sub.item.billing_period.replace(/^(\d+) months$/, '$1-month')} plan · <Link href={ROUTES.account.order(sub.order.order_ref)} className={s.ref}>{sub.order.order_ref}</Link>
       </p>
+      {next && <p className={s.planMeta}>Next plan: {next}</p>}
       <div className={s.meter} role="img" aria-label={`${Math.round(used * 100)}% of the plan used`}>
         <span className={ending ? s.meterWarn : ended ? s.meterEnded : undefined} style={{ width: `${used * 100}%` }} />
       </div>

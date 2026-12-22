@@ -7,6 +7,8 @@ import { addToCart } from '@/lib/cart'
 import { fetchProducts } from '@/lib/useProducts'
 import { periodKey, type MyOrder, type OrderItem } from '@/lib/subscriptions'
 import { priceFor } from '@/lib/pricing'
+import { PERIODS } from '@/lib/constants'
+import { defaultPeriod, isOneTime } from '@/lib/catalog'
 
 export function ItemLogo({ item, size = 36 }: { item: Pick<OrderItem, 'product_name' | 'products'>; size?: number }) {
   return (
@@ -45,7 +47,8 @@ export function paymentLabel(o: Pick<MyOrder, 'payment_method' | 'wallet_ngn'>):
 
 /**
  * Puts order lines back in the cart at today's price and goes to checkout.
- * Lines the shop no longer sells for that period are skipped and named.
+ * Lines the shop no longer sells for that period are skipped and named. Monthly
+ * and custom lengths, which only staff sell, go in as the shop's default period.
  * `renew`: these lines are still running, so the new ones start when they end.
  */
 export function useReorder() {
@@ -55,15 +58,21 @@ export function useReorder() {
     const byId = new Map(catalog.map(p => [p.id, p]))
     const bySlug = new Map(catalog.map(p => [p.slug, p]))
     const skipped: string[] = []
+    const switched: string[] = []
     let added = 0
     for (const it of items) {
       const p = (it.product_id && byId.get(it.product_id)) || (it.products?.slug && bySlug.get(it.products.slug))
-      const period = periodKey(it.billing_period)
+      const same = periodKey(it.billing_period)
+      const period = same ?? (p ? defaultPeriod(p) : null)
       if (!p || !period || priceFor(p, period) === null) { skipped.push(it.product_name); continue }
-      if (addToCart(p, period, Math.max(1, Number(it.quantity) || 1), renew ? it.id : undefined)) added++
+      if (addToCart(p, period, Math.max(1, Number(it.quantity) || 1), renew ? it.id : undefined)) {
+        added++
+        if (!same && !isOneTime(p)) switched.push(`${it.product_name} was added on the ${PERIODS[period].name} plan.`)
+      }
       else skipped.push(it.product_name)
     }
     if (skipped.length) toast.error(`${skipped.join(', ')} ${skipped.length === 1 ? 'isn’t' : 'aren’t'} available to buy right now.`)
+    if (switched.length) toast(switched.join(' '))
     if (added) router.push('/checkout')
   }
 }

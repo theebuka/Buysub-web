@@ -27,6 +27,23 @@ export interface PartnerApp { id: string; legal_name: string | null; store_name:
 export interface Discount { id: string; code: string; type: string; value: number; active: boolean; min_order_ngn: number; max_uses: number|null; times_used: number; expires_at: string|null; active_from: string|null; max_discount_ngn: number|null; included_products: string|null; excluded_products: string|null; included_categories: string|null; excluded_categories: string|null; auto_apply: boolean; scope: string; exclusive: boolean; created_at: string }
 export interface Pagination { page: number; limit: number; total: number; pages: number }
 
+// ── Staff prices ──
+const STAFF_PRICE_FIELD: Record<string, 'price_1m' | 'price_3m' | 'price_6m' | 'price_1y'> = {
+  Monthly: 'price_1m', Quarterly: 'price_3m', Biannual: 'price_6m', Annual: 'price_1y',
+}
+/** Monthly is a staff exception, sold at 35% over price_1m, to the nearest ₦100. */
+export const MONTHLY_MARKUP_PCT = 35
+export const monthlyPrice = (price1m: unknown): number =>
+  Math.round((Number(price1m) || 0) * (100 + MONTHLY_MARKUP_PCT) / 10_000) * 100
+
+/** Suggested price when staff sell a product for a period, or null when there's none to suggest. */
+export function staffPrice(p: Partial<Product>, period: string): number | null {
+  const v = period === 'One-time' ? Number(p.price_1m || p.price_3m || p.price_6m || p.price_1y)
+    : period === 'Monthly' ? monthlyPrice(p.price_1m)
+    : Number(p[STAFF_PRICE_FIELD[period]])
+  return v > 0 ? v : null
+}
+
 // ── Helpers ──
 export const fmt = (n: number) => `₦${Number(n||0).toLocaleString('en-NG',{minimumFractionDigits:0})}`
 export const fmtDate = (iso: string) => { try { return new Date(iso).toLocaleDateString('en-NG',{month:'short',day:'numeric',year:'numeric'}) } catch { return '—' } }
