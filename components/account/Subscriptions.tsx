@@ -24,7 +24,7 @@ function useRenewLink(subs: Subscription[], ready: boolean) {
     done.current = true
     window.history.replaceState({}, '', window.location.pathname)
     const hit = subs.find(x => x.item.id === id)
-    if (hit) reorder([hit.item])
+    if (hit) reorder([hit.item], hit.state !== 'ended')
   }, [subs, ready, reorder])
 }
 
@@ -43,7 +43,7 @@ export default function Subscriptions() {
     <>
       <PageHead
         title="Subscriptions"
-        lede={`Each plan runs from the day it was paid. Plans ending within ${ENDING_SOON_DAYS} days are marked so you can renew in time.`}
+        lede={`Each plan runs from the day it was paid, and a renewal starts when the plan before it ends. Plans ending within ${ENDING_SOON_DAYS} days are marked so you can renew in time.`}
       />
       <div className={s.section}>
         <div className={s.toolbar}>
@@ -59,7 +59,7 @@ export default function Subscriptions() {
                 : <PanelEmpty title="Nothing has ended yet">Plans that run out move here, with a quick way to buy them again.</PanelEmpty>}
             </div>
           ) : <PlanGrid>{list.map(x => <PlanCard key={x.key} sub={x} />)}</PlanGrid>}
-        <p className={s.muted}>Renewing adds the same plan to your cart at today’s price. Nothing renews automatically.</p>
+        <p className={s.muted}>Renewing adds the same plan to your cart at today’s price. You keep the days left on your current plan. Nothing renews automatically.</p>
       </div>
     </>
   )

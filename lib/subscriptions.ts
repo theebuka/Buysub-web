@@ -21,6 +21,8 @@ export type OrderItem = {
   total_price_ngn: number | string
   starts_at?: string | null
   expires_at?: string | null
+  /** The line this one renews (migration 29). */
+  renews_item_id?: string | null
   products?: { slug: string; domain: string | null; image_url: string | null } | null
 }
 
@@ -51,6 +53,10 @@ export type Subscription = {
   end: Date
   daysLeft: number
   state: 'active' | 'ending' | 'ended'
+  /** Paid for, but waiting for the plan it renews to end. */
+  upcoming: boolean
+  /** A paid renewal already follows this plan. */
+  renewed: boolean
 }
 
 export const ENDING_SOON_DAYS = 7
@@ -67,6 +73,8 @@ function addMonths(d: Date, months: number): Date {
 
 export function subscriptionsFrom(orders: MyOrder[], now = Date.now()): Subscription[] {
   const out: Subscription[] = []
+  const renewedIds = new Set(orders.filter(o => o.status === 'paid')
+    .flatMap(o => (o.order_items || []).map(i => i.renews_item_id)).filter(Boolean))
   for (const order of orders) {
     if (order.status !== 'paid') continue
     for (const item of order.order_items || []) {
@@ -77,10 +85,13 @@ export function subscriptionsFrom(orders: MyOrder[], now = Date.now()): Subscrip
       const stored = item.expires_at ? new Date(item.expires_at) : null
       const end = stored && !Number.isNaN(stored.getTime()) ? stored : addMonths(start, months)
       const daysLeft = Math.ceil((end.getTime() - now) / DAY)
+      const renewed = renewedIds.has(item.id)
       out.push({
         key: `${order.order_ref}-${item.id}`,
         item, order, start, end, daysLeft,
-        state: daysLeft <= 0 ? 'ended' : daysLeft <= ENDING_SOON_DAYS ? 'ending' : 'active',
+        state: daysLeft <= 0 ? 'ended' : daysLeft <= ENDING_SOON_DAYS && !renewed ? 'ending' : 'active',
+        upcoming: start.getTime() > now,
+        renewed,
       })
     }
   }

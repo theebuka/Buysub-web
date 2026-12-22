@@ -42,12 +42,14 @@ export function PlanCard({ sub }: { sub: Subscription }) {
       </div>
       <div className={s.planFoot}>
         <div className={s.planWhen}>
-          <span className={`${s.planEnds} ${ending ? s.warn : ''}`}>{endsLabel(sub)}</span>
+          <span className={`${s.planEnds} ${ending ? s.warn : ''}`}>{sub.upcoming ? `Starts ${fmtDate(sub.start)}` : endsLabel(sub)}</span>
           <span className={s.planDate}>{ended ? 'Ended' : 'Until'} {fmtDate(sub.end)}</span>
         </div>
-        <Button variant={ending ? 'primary' : 'secondary'} size="md" onClick={() => reorder([sub.item])}>
-          {ended ? 'Buy again' : 'Renew'}
-        </Button>
+        {sub.renewed && !ended
+          ? <span className={s.planDate}>Renewed</span>
+          : <Button variant={ending ? 'primary' : 'secondary'} size="md" onClick={() => reorder([sub.item], !ended)}>
+              {ended ? 'Buy again' : 'Renew'}
+            </Button>}
       </div>
     </article>
   )

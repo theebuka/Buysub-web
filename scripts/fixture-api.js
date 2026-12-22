@@ -757,6 +757,25 @@ for (const o of ORDERS) {
   }
 }
 
+// A plan ending in 5 days, already renewed: the renewal is paid today and
+// starts when the first one ends (migration 29). Relative to today, so it
+// always shows both states.
+{
+  const day = 86_400_000, now = Date.now()
+  const end = new Date(now + 5 * day), begun = new Date(end); begun.setUTCMonth(begun.getUTCMonth() - 3)
+  const next = new Date(end); next.setUTCMonth(next.getUTCMonth() + 3)
+  const canva = extra => item('Canva Pro', 'Quarterly', 3, 1, 9000, 'canva-pro', 'canva.com', extra)
+  const order = (id, ref, at, line) => ({
+    id, order_ref: ref, status: 'paid', total_ngn: 9000, subtotal_ngn: 9000, discount_ngn: 0, wallet_ngn: 0,
+    payment_method: 'bachs', currency: 'NGN', fx_rate: 1, discount_code: null,
+    created_at: at.toISOString(), paid_at: at.toISOString(), order_items: [line],
+  })
+  ORDERS.push(
+    order('o-renewed', 'BS-2026-R3NEW', begun, canva({ id: 'oi-canva-1', starts_at: begun.toISOString(), expires_at: end.toISOString() })),
+    order('o-renewal', 'BS-2026-N3XT1', new Date(now), canva({ id: 'oi-canva-2', renews_item_id: 'oi-canva-1', starts_at: end.toISOString(), expires_at: next.toISOString() })),
+  )
+}
+
 const STATUS = {
   maintenance: { enabled: MAINTENANCE, message: MAINTENANCE ? 'We’re upgrading checkout. Back by 2pm.' : '' },
   services: {
